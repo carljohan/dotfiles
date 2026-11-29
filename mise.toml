@@ -34,11 +34,19 @@ fi
 
 # Provider CLIs follow their latest release; run on every host after a release.
 [tasks."providers:update"]
-description = "Update Codex and Claude Code to their latest releases on this host"
+description = "Update Codex, Claude Code, and (on macOS) cua-driver to their latest releases on this host"
 run = '''
 set -eu
 npm install -g --allow-scripts=@openai/codex @openai/codex@latest
 "$HOME/.local/bin/claude" update
+cua="$HOME/.local/bin/cua-driver"
+if [ "$(uname -s)" = Darwin ] && [ -x "$cua" ]; then
+  # --apply reruns the vendor installer. Keep it from registering MCP servers
+  # in agent configs or editing shell startup files.
+  CUA_DRIVER_NO_CONNECT=1 CUA_DRIVER_NO_TEST=1 CUA_DRIVER_NO_MODIFY_PATH=1 "$cua" update --apply
+  "$cua" --version
+  "$cua" status >/dev/null 2>&1 || printf 'cua-driver daemon is stopped; restart it from T3 or a terminal (see the background-automation skill)\n'
+fi
 mise run codex:status
 mise run claude:status
 '''

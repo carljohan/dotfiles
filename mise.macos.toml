@@ -23,6 +23,9 @@
 
 # Development applications used on every macOS workstation.
 "brew-cask:1password-cli" = "latest"
+# Agent-driven browser. The official cask downloads the same GitHub release
+# the app's own updater uses; its CLI comes from the in-app Command Line plugin.
+"brew-cask:ardia" = "latest"
 "brew-cask:firefox" = "latest"
 "brew-cask:gcloud-cli" = "latest"
 "brew-cask:ghostty" = "latest"

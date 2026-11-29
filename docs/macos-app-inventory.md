@@ -19,7 +19,6 @@ installation and is declared as a Homebrew cask for future bootstrap.
 
 ## Vendor managed
 
-- Ardia (its CLI, `~/.local/bin/ardia`, comes from the in-app Command Line plugin)
 - Arc
 - calibre
 - Circleback

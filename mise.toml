@@ -45,7 +45,7 @@ if [ "$(uname -s)" = Darwin ] && [ -x "$cua" ]; then
   # in agent configs or editing shell startup files.
   CUA_DRIVER_NO_CONNECT=1 CUA_DRIVER_NO_TEST=1 CUA_DRIVER_NO_MODIFY_PATH=1 "$cua" update --apply
   "$cua" --version
-  "$cua" status >/dev/null 2>&1 || printf 'cua-driver daemon is stopped; restart it from T3 or a terminal (see the background-automation skill)\n'
+  "$cua" status >/dev/null 2>&1 || printf 'cua-driver daemon is stopped; restart it from T3 or a terminal (see the mac-computer-use skill)\n'
 fi
 mise run codex:status
 mise run claude:status

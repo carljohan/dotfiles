@@ -30,7 +30,6 @@
 "brew-cask:gcloud-cli" = "latest"
 "brew-cask:ghostty" = "latest"
 "brew-cask:google-chrome" = "latest"
-"brew-cask:orbstack" = "latest"
 
 # Personal workstation applications. These remain macOS-only and never apply
 # to Linux servers or cloud development environments.
@@ -42,7 +41,6 @@
 "brew-cask:cursor" = "latest"
 "brew-cask:discord" = "latest"
 "brew-cask:figma" = "latest"
-"brew-cask:hiddenbar" = "latest"
 "brew-cask:linear" = "latest"
 "brew-cask:mullvad-vpn" = "latest"
 "brew-cask:notion" = "latest"

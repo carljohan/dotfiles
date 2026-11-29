@@ -14,8 +14,7 @@ channel.
 - Pages
 
 Things is also distributed through the App Store, but is declared in
-`mise.macos.toml` by its App Store ID. Hidden Bar is currently an App Store
-installation and is declared as a Homebrew cask for future bootstrap.
+`mise.macos.toml` by its App Store ID.
 
 ## Vendor managed
 

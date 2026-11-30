@@ -26,6 +26,15 @@ stores.
 - Notion Web Clipper
 - uBlock Origin Lite
 
+## Raycast extensions
+
+Raycast settings stay in the app; install these from the Raycast Store.
+
+- 1Password
+- ChatGPT
+- Color Picker
+- Spotify Player
+
 ## Vendor managed
 
 - calibre

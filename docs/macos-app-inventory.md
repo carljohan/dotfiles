@@ -7,7 +7,6 @@ channel.
 
 ## App Store managed outside bootstrap
 
-- 1Password for Safari
 - Keynote
 - Microsoft Excel
 - Numbers
@@ -22,6 +21,7 @@ Install these in every browser, including new ones. Safari gets its
 versions from the App Store; other browsers get theirs from their extension
 stores.
 
+- 1Password
 - Dark Reader
 - Notion Web Clipper
 - uBlock Origin Lite

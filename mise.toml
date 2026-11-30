@@ -30,6 +30,15 @@ if [ ! -x "$codex" ]; then
   npm install -g --allow-scripts=@openai/codex @openai/codex@latest
 fi
 "$codex" --version
+
+cua="$HOME/.local/bin/cua-driver"
+if [ "$(uname -s)" = Darwin ] && [ ! -x "$cua" ]; then
+  # Keep the vendor installer from registering MCP servers in agent configs,
+  # running its interactive test, or editing shell startup files.
+  curl -fsSL https://cua.ai/driver/install.sh |
+    CUA_DRIVER_NO_CONNECT=1 CUA_DRIVER_NO_TEST=1 CUA_DRIVER_NO_MODIFY_PATH=1 bash
+fi
+[ "$(uname -s)" != Darwin ] || "$cua" --version
 '''
 
 # Provider CLIs follow their latest release; run on every host after a release.

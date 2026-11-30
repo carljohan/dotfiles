@@ -17,15 +17,15 @@ cd ~/code/github.com/carljohan/dotfiles
 ~/.local/bin/mise bootstrap --locked
 ```
 
-On a fresh Mac, the `git clone` triggers the Xcode Command Line Tools install — accept it, then rerun the commands from `git clone` onward. That's the only manual step.
+On a fresh Mac, sign in to the App Store first so bootstrap can install App Store apps. The `git clone` triggers the Xcode Command Line Tools install — accept it, then rerun the commands from `git clone` onward.
 
 Check with `mise bootstrap status` and `mise doctor`, then open a fresh shell.
 
 Then install agent state from the private `carljohan/agent-kit` repository and follow its new-machine checklist in `docs/app-configuration.md`. It covers the one-time Codex system layer (`/etc/codex/config.toml`, or the `codex-shared` wrapper without root), which gives sandboxed Codex tasks their `PATH`, Git identity, and approval defaults.
 
 The bootstrap task installs Claude Code through Anthropic's native `latest`
-channel and Codex into the pinned Node's global npm prefix when they are
-missing. Claude owns its native updates; T3 Code can update the npm-owned Codex
+channel, Codex into the pinned Node's global npm prefix, and on macOS
+cua-driver through its vendor installer, each only when missing. Claude owns its native updates; T3 Code can update the npm-owned Codex
 install directly without creating a second copy. Verify the selected owners
 with:
 
@@ -66,5 +66,6 @@ Review the lockfile changes, bootstrap both machines, then push.
 ## Not in this repo
 
 - Credentials and private keys. The macOS bootstrap installs `gpg` and `pinentry-mac`, but the Git signing key and passphrase are provisioned by hand.
+- Sign-ins. Tailscale (needed to reach Bifrost), 1Password, and each app sign in by hand after bootstrap.
 - Agent state and personal Agent Skills/MCP config — those live in the private `carljohan/agent-kit` repository.
 - Project-specific setup — that belongs in each project's own repo.

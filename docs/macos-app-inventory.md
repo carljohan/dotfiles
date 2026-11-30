@@ -44,7 +44,6 @@ Raycast settings stay in the app; install these from the Raycast Store.
 - Microsoft Teams
 - Obsidian
 - T3 Code Nightly
-- WebTorrent
 - Writer
 
 These exceptions are inventory only. The repository does not own their user

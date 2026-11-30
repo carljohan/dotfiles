@@ -16,6 +16,16 @@ channel.
 Things is also distributed through the App Store, but is declared in
 `mise.macos.toml` by its App Store ID.
 
+## Browser extensions
+
+Install these in every browser, including new ones. Safari gets its
+versions from the App Store; other browsers get theirs from their extension
+stores.
+
+- Dark Reader
+- Notion Web Clipper
+- uBlock Origin Lite
+
 ## Vendor managed
 
 - calibre

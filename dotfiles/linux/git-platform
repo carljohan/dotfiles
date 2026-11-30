@@ -1,3 +1,11 @@
 [core]
     editor = nano
     pager = less
+
+# GitHub HTTPS auth through the GitHub CLI (`gh auth setup-git` writes this).
+[credential "https://github.com"]
+    helper =
+    helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+    helper =
+    helper = !/usr/bin/gh auth git-credential

@@ -21,7 +21,7 @@ On a fresh Mac, sign in to the App Store first so bootstrap can install App Stor
 
 Check with `mise bootstrap status` and `mise doctor`, then open a fresh shell.
 
-Then install agent state from the private `carljohan/agent-kit` repository and follow its new-machine checklist in `docs/app-configuration.md`. It covers the one-time Codex system layer (`/etc/codex/config.toml`, or the `codex-shared` wrapper without root), which gives sandboxed Codex tasks their `PATH`, Git identity, and approval defaults.
+Then install agent state from the private `carljohan/agent-kit` repository and follow its new-machine checklist in `docs/app-configuration.md`. It covers the one-time Codex system layer and shared Claude settings (`/etc/codex/config.toml` and a Claude managed-settings drop-in, or `codex-shared` and `--settings` without root), which gives sandboxed Codex tasks their `PATH`, Git identity, and approval defaults.
 
 The bootstrap task installs Claude Code through Anthropic's native `latest`
 channel, Codex into the pinned Node's global npm prefix, and on macOS
@@ -58,14 +58,14 @@ Review the lockfile changes, bootstrap both machines, then push.
 - Claude Code is installed natively on each host on the `latest` channel. Anthropic owns its background updates; the repository records the installation policy but does not pin the binary version.
 - Codex is installed globally under the pinned mise-managed Node. npm owns the package version so T3 Code's npm update action updates the selected binary; rerunning bootstrap recreates it after a Node version change.
 - Both provider CLIs track their latest release. `mise run providers:update` updates Codex through npm and Claude Code through its native updater, updates cua-driver on macOS without its agent wiring, then runs both status checks; run it on each host, including Bifrost, when a release lands. Restart T3 afterwards so new sessions use the new Codex.
-- `dotfiles/` contains the actual configs: `common/` (gitconfig, starship), `macos/` (zsh), `linux/` (bash).
+- `dotfiles/` contains the actual configs: `common/` (gitconfig, global gitignore, starship), `macos/` (zsh, Git platform settings), `linux/` (bash, Git platform settings).
 - The prompt is Starship, initialized from each shell's native startup file.
 - Mise shims go on `PATH` before interactive-shell setup, so SSH commands and background tools resolve the same pinned runtimes.
 - Apps deliberately managed outside bootstrap are listed in [`docs/macos-app-inventory.md`](docs/macos-app-inventory.md).
 
 ## Not in this repo
 
-- Credentials and private keys. The macOS bootstrap installs `gpg` and `pinentry-mac`, but the Git signing key and passphrase are provisioned by hand.
+- Credentials and private keys. The macOS bootstrap installs `gpg` and `pinentry-mac`, but the Git signing key is restored from 1Password by the agent-kit new-machine checklist.
 - Sign-ins. Tailscale (needed to reach Bifrost), 1Password, and each app sign in by hand after bootstrap.
 - Agent state and personal Agent Skills/MCP config — those live in the private `carljohan/agent-kit` repository.
 - Project-specific setup — that belongs in each project's own repo.

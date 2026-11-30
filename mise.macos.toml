@@ -1,11 +1,6 @@
 [bootstrap.packages]
 "brew:actionlint" = "latest"
 
-# Current laptop networking dependencies. Service configuration and secrets
-# remain machine-owned rather than being copied into this repository.
-"brew:cloudflared" = "latest"
-"brew:dnsmasq" = "latest"
-
 "brew:ffmpeg" = "latest"
 "brew:gh" = "latest"
 "brew:git" = "latest"

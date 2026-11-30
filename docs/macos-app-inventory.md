@@ -18,18 +18,15 @@ Things is also distributed through the App Store, but is declared in
 
 ## Vendor managed
 
-- Arc
 - calibre
 - Circleback
 - Claude Code CLI (`~/.local/bin/claude`, native `latest` channel)
 - Codex CLI (global npm package under the pinned mise-managed Node)
 - Copilot Money
 - cua-driver (`~/.local/bin/cua-driver`, vendor installer; updated by `providers:update`)
-- GeForce NOW
 - Grok Bot
 - Microsoft Teams
 - Obsidian
-- PostHog Desktop
 - T3 Code Nightly
 - WebTorrent
 - Writer

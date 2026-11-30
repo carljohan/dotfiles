@@ -34,9 +34,6 @@
 "brew-cask:claude" = "latest"
 "brew-cask:cleanshot" = "latest"
 "brew-cask:cursor" = "latest"
-"brew-cask:discord" = "latest"
-"brew-cask:figma" = "latest"
-"brew-cask:linear" = "latest"
 "brew-cask:mullvad-vpn" = "latest"
 "brew-cask:notion" = "latest"
 "brew-cask:notion-calendar" = "latest"
@@ -44,7 +41,6 @@
 "brew-cask:slack" = "latest"
 "brew-cask:spotify" = "latest"
 "brew-cask:tailscale-app" = "latest"
-"brew-cask:tuple" = "latest"
 "brew-cask:vlc" = "latest"
 "brew-cask:wispr-flow" = "latest"
 

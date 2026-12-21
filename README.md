@@ -21,6 +21,10 @@ On a fresh Mac, sign in to the App Store first so bootstrap can install App Stor
 
 Check with `mise bootstrap status` and `mise doctor`, then open a fresh shell.
 
+For a staged setup with a local-agent handoff, remote-desktop boundaries, and
+the friction found during the latest audit, see
+[`docs/plans/2026-12-21-new-macbook-agentic-setup.md`](docs/plans/2026-12-21-new-macbook-agentic-setup.md).
+
 Then install agent state from the private `carljohan/agent-kit` repository and follow its new-machine checklist in `docs/app-configuration.md`. It covers the one-time Codex system layer and shared Claude settings (`/etc/codex/config.toml` and a Claude managed-settings drop-in, or `codex-shared` and `--settings` without root), which gives sandboxed Codex tasks their `PATH`, Git identity, and approval defaults.
 
 The bootstrap task installs Claude Code through Anthropic's native `latest`

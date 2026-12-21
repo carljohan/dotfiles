@@ -22,6 +22,32 @@ must stay with the user because macOS or an account provider owns them.
 
 ## Execution plan
 
+## Smooth setup recipe
+
+Keep the setup in phases. The user completes a small batch of account and
+privacy gates, then an agent runs all deterministic work that those gates
+unblocked. This avoids switching between a person and an agent for every
+individual application.
+
+| Checkpoint | User does once | Agent does immediately after |
+| --- | --- | --- |
+| A. Desktop ready | Create the macOS account, connect Wi-Fi, and sign in to Cua Spaces | Confirm identity, OS, architecture and reachability |
+| B. Computer reachable | Approve Cua pairing and grant Accessibility plus Screen Recording | Start a visible desktop session and open Terminal |
+| C. Accounts available | Sign in to App Store, 1Password, GitHub, Tailscale and the chosen agent providers | Install packages, restore non-secret files, and verify each account without printing secrets |
+| D. Agent layer | Approve the one-time root-owned settings links if desired | Install `agent-kit`, skills, shared defaults, hooks and provider wiring |
+| E. App finishing | Complete passkeys, OAuth, browser import and any payment prompts | Run the final smoke tests and report only remaining failures |
+
+Run the secret-free preflight at every resume point:
+
+```sh
+cd ~/code/github.com/carljohan/dotfiles
+mise run new-machine:preflight
+```
+
+It prints which commands and account integrations are available without
+printing credentials. A failed check is a checkpoint, not a reason to restart
+the setup from scratch.
+
 ### 0. Connect and identify the target
 
 1. Connect the new Mac to the session.
@@ -90,7 +116,7 @@ Use visible watch-mode desktop automation for ordinary UI work after the user
 has granted T3 Code Accessibility and Screen Recording. The user must handle
 macOS permission prompts, Touch ID, passkeys, payment and browser login gates.
 
-Complete the gates in this order:
+Cluster the gates into one short account session. Complete them in this order:
 
 1. Accessibility and Screen Recording for T3 Code.
 2. 1Password CLI integration and Files & Folders access for the host app.
@@ -98,6 +124,21 @@ Complete the gates in this order:
 4. GitHub and provider sign-ins.
 5. Ardia import and its Command Line plugin.
 6. GPG key restoration and signing check.
+
+The expected handoff after each gate is explicit:
+
+| Gate | User action | Agent follow-up |
+| --- | --- | --- |
+| 1Password | Sign in, enable CLI integration, and grant Files & Folders access to the host app | Run `op whoami` without showing its output, then restore named SSH and GPG documents through `op document get` |
+| Tailscale | Sign in to the Tailscale app | Run `tailscale status` and verify the Bifrost name resolves |
+| GitHub | Complete `gh auth login` in a real terminal | Run `gh auth status` and configure no token files in Git |
+| Providers | Complete Claude, Codex, T3 or proxy sign-ins in their native UI | Run the ownership and version checks, then a harmless fresh request |
+| Browser | Import the browser profile and finish passkeys or OAuth | Run `ardia tabs` and verify the intended profile is present |
+| MCP | Approve each requested browser OAuth flow | Start a fresh project task and verify only declared servers are connected |
+
+Never paste credentials into the agent conversation. The agent should stop at
+each gate, state the exact app or window waiting, and resume after the user
+completes it.
 
 The `mac-computer-use` skill describes the visible cua-driver and Ardia
 workflow. It keeps the user's mouse and keyboard available and closes windows
@@ -172,8 +213,8 @@ which makes GUI automation and verification more brittle.
 
 Use ARD as a bootstrap bridge when it is already provisioned by policy. For a
 fully vanilla personal Mac, Cua Spaces is the more direct connection to an
-AI-driven handoff. The current Mac has Cua Driver installed but does not yet
-have Cua Spaces, so no pairing has been started.
+AI-driven handoff. Cua Spaces is now installed on the current Mac in client
+mode. It still needs the user's Cua sign-in before the new Mac can be paired.
 
 ## Friction observed on 2026-12-21
 
@@ -191,6 +232,13 @@ have Cua Spaces, so no pairing has been started.
 - The current cua-driver daemon has no host responsibility chain and reports
   Accessibility and Screen Recording as false. Restart it from the connected
   host app after the user grants TCC permissions.
+- Cua Spaces' client-mode installer initially left a local host registration
+  present even with host sharing disabled. Remove that registration when the
+  current Mac is only a controller. Check `cua host status` before pairing a
+  target Mac.
+- While Cua Spaces is open, removing the host can be recreated by its app
+  helper. For a controller-only Mac, set both shares off explicitly with
+  `cua host config --desktop off --provide-spaces off` and verify the status.
 - App Store packages, 1Password integration, OAuth and passkeys cannot be
   made reliable by a non-interactive shell. The plan stops at those gates and
   records the exact next action instead of retrying blindly.
@@ -207,6 +255,8 @@ have Cua Spaces, so no pairing has been started.
    instruction.
 5. Add a fresh-machine smoke test that runs `mise bootstrap plan` against the
    platform profiles without touching the current host.
+6. Add a small checkpoint file or machine-readable report so a local agent can
+   resume after an account gate without repeating completed phases.
 
 ## Rollback
 

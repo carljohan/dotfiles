@@ -60,6 +60,69 @@ mise run codex:status
 mise run claude:status
 '''
 
+[tasks."new-machine:preflight"]
+description = "Print a secret-free readiness report before or during a Mac setup"
+run = '''
+set -eu
+
+printf 'machine: %s (%s/%s)\n' "$(hostname)" "$(uname -s)" "$(uname -m)"
+printf 'user: %s\n' "$(id -un)"
+
+if [ "$(uname -s)" = Darwin ]; then
+  if xcrun --version >/dev/null 2>&1; then
+    printf 'command-line-tools: ready\n'
+  else
+    printf 'command-line-tools: attention\n'
+  fi
+else
+  printf 'command-line-tools: not-applicable\n'
+fi
+
+for command_name in git gh mise node pnpm claude codex cua-driver ardia op gpg; do
+  if command -v "$command_name" >/dev/null 2>&1; then
+    printf 'command %-12s ready\n' "$command_name"
+  else
+    printf 'command %-12s missing\n' "$command_name"
+  fi
+done
+
+if command -v cua >/dev/null 2>&1; then
+  cua_auth_status="$(cua auth status 2>&1 || true)"
+  case "$cua_auth_status" in
+  *"needs access"* | *"keychain"*)
+    printf 'cua-auth: keychain-approval-needed\n'
+    ;;
+  *"Not logged in"* | *"not signed in"*)
+    printf 'cua-auth: sign-in-needed\n'
+    ;;
+  *)
+    printf 'cua-auth: signed-in\n'
+    ;;
+  esac
+  cua_host_status="$(cua host status 2>&1 || true)"
+  case "$cua_host_status" in
+  *"not set up for access"*)
+    printf 'cua-host: not-configured\n'
+    ;;
+  *"sharing: off"*)
+    printf 'cua-host: configured-stopped\n'
+    ;;
+  *)
+    printf 'cua-host: configured\n'
+    ;;
+  esac
+fi
+
+if command -v op >/dev/null 2>&1; then
+  # Do not call `op whoami` here. A signed-in 1Password CLI may prompt for
+  # Touch ID, which would turn a read-only preflight into an interactive gate.
+  printf 'onepassword-cli: installed (sign-in checked after user approval)\n'
+fi
+
+printf '\nNext deterministic step: clone dotfiles if needed, then run `mise bootstrap --locked`.\n'
+printf 'Pause for account, privacy, Touch ID, passkey and payment prompts.\n'
+'''
+
 [tasks."claude:status"]
 description = "Verify that native Claude Code owns the current host"
 run = '''

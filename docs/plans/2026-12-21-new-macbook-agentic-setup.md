@@ -353,6 +353,27 @@ available for GUI automation after its account sign-in.
 - App Store packages, 1Password integration, OAuth and passkeys cannot be
   made reliable by a non-interactive shell. The plan stops at those gates and
   records the exact next action instead of retrying blindly.
+- On the new Mac, Apple's Command Line Tools installer had to run as a GUI
+  download before `mise` could use the developer toolchain. The download took
+  roughly two minutes after an initially inaccurate estimate.
+- `mise bootstrap --locked` prepared many Homebrew downloads, then stopped at
+  the first Homebrew installation because `/opt/homebrew` needs one
+  administrator authorization. A retry with `--skip packages --force-dotfiles`
+  completed the runtimes, shell links, provider CLIs and cua-driver without
+  root. The Cua installer had already left a small `~/.zshrc`, so the force
+  flag was safe only after inspecting that file.
+- GitHub device login worked without moving a token through chat. The remote
+  Mac's existing Safari session approved the device code after the code was
+  pasted locally. Keep this as the preferred headless GitHub handoff.
+- A T3 Code nightly can be installed under `~/Applications` without root.
+  Installing 1Password in that location is rejected by the app, and Tailscale
+  still needs its administrator-installed system extension. These are separate
+  gates from T3 Code's optional account sign-in.
+- Cua shell commands currently warn that they use the HTTPS relay even though
+  `cua mesh status` sees a direct LAN path. The current daemon did not complete
+  the mesh coordinator handshake, so the warning should be recorded and the
+  relay should not be treated as private transport until a direct path is
+  proven.
 
 ## Automation backlog
 

@@ -381,6 +381,30 @@ available for GUI automation after its account sign-in.
   the mesh coordinator handshake, so the warning should be recorded and the
   relay should not be treated as private transport until a direct path is
   proven.
+- A long-running Codex smoke test launched through `cua do shell` was not a
+  reliable unattended job boundary. The next Cua request hung and the remote
+  target then stopped answering through Cua, Tailscale and T3. The cause was
+  not established, so future automation should use a bounded foreground command
+  or a Cua job with an explicit timeout, then verify all three heartbeats before
+  starting another command.
+
+## Office Mac checkpoint
+
+The office Mac reached the deterministic Bifrost setup before it became
+unreachable. Its existing SSH configuration reached Bifrost successfully. The
+agent-kit LaunchAgent was loaded with:
+
+```sh
+launchctl bootstrap gui/$(id -u) \
+  ~/Library/LaunchAgents/com.brickanta.bifrost-tunnel.plist
+curl --noproxy '*' -sS -o /dev/null -w '%{http_code}\n' \
+  http://127.0.0.1:8317/v1/models
+```
+
+The expected proxy response was `401`, which proves the tunnel is listening
+without revealing its credential. The pinned Codex CLI and Claude Code
+launchers were installed with `mise`. The remaining provider wiring and smoke
+test must resume only after the office Mac answers Tailscale and T3 again.
 
 ## Automation backlog
 

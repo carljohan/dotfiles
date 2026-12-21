@@ -20,16 +20,18 @@ them.
 
 | Layer | Recommended tool | What it provides |
 | --- | --- | --- |
-| T3 remote agent control | T3 Connect and linked environments | Remote T3 hosts, threads, delegation, browser tabs and environment management |
+| T3 remote agent control | T3 LAN pairing over Tailscale, with T3 Connect optional | Remote T3 hosts, threads and delegation without making the cloud account the transport |
 | Private network | Tailscale | Stable device names, encrypted reachability, SSH, and access control between the two Macs |
 | Agent-native GUI control | Cua Driver, with Cua Spaces when useful | Accessibility-tree actions, desktop streaming, app control and isolated Spaces |
 | Human emergency administration | Apple Remote Desktop or macOS Screen Sharing over Tailscale | Full-screen observation and manual administration when an agent path is unavailable |
 
-T3 Connect is the primary control plane for this user's two-Mac T3 workflow.
-The T3 desktop and web clients can connect to hosts, continue threads, link
-environments and delegate work. Tailscale supplies direct private transport
-for SSH, Git and services. Cua is an optional GUI and isolated-agent layer.
-Apple Remote Desktop is an administrative viewer and command tool for recovery.
+T3 LAN pairing over Tailscale is the primary control plane for this user's
+two-Mac workflow. T3's desktop host can enable network access and create a
+one-time pairing link, or a headless host can run `t3 up --lan` and `t3 pair`.
+T3 Connect remains an optional account-backed relay when access from outside
+the tailnet is useful. Tailscale supplies the private transport for SSH, Git
+and services. Cua is an optional GUI and isolated-agent layer. Apple Remote
+Desktop is an administrative viewer and command tool for recovery.
 
 T3's remote-access documentation covers [T3 Connect, linked environments and
 SSH environments](https://github.com/pingdotgg/t3code/blob/main/docs/user/remote-access.md).
@@ -44,12 +46,15 @@ Current Cua documentation describes direct connections for Codex, Claude Code
 and other supported agents. T3 Code is not a first-class Cua Spaces client in
 the setup we have verified. T3 Code can still use Cua Driver where its MCP
 server is configured, and Cua Spaces can still provide a remote desktop or an
-isolated Space. T3 Connect remains the simpler path for moving T3 work between
-the two Macs.
+isolated Space. A local orchestrator can own the parent thread while a remote
+T3 host runs a delegated child. The child agent uses that host's local
+provider homes and Cua Driver. The two runs share thread context through T3's
+delegation and project state, while credentials and desktop permissions stay
+on their owning Mac.
 
-You do not need to use the computer only through agents. T3 Connect manages T3
-threads and environments. Cua Driver or macOS Screen Sharing manages the full
-desktop. Ordinary local use remains available on either Mac.
+You do not need to use the computer only through agents. T3 manages threads and
+environments. Cua Driver or macOS Screen Sharing manages the full desktop.
+Ordinary local use remains available on either Mac.
 
 ### What Cua Spaces gives us
 
@@ -67,8 +72,9 @@ desktop. Ordinary local use remains available on either Mac.
 Cua Spaces does not manage power state, replace private-network access for
 arbitrary services, or synchronize T3 Code's sessions and provider settings.
 Those responsibilities stay with macOS power settings, Tailscale, Git and the
-native T3 installation on each computer. T3 Connect also requires the T3 host
-background service when the desktop app's last window is closed.
+native T3 installation on each computer. T3 LAN pairing also needs the host
+server or background service to stay running when the desktop app's last
+window is closed.
 
 ### Always-online requirements
 
@@ -89,23 +95,22 @@ post-reboot convenience and should be an explicit decision.
 | Task | Primary path |
 | --- | --- |
 | Run a shell command on the other Mac | SSH over Tailscale |
-| Work in a repository on the other Mac | T3 Connect, a linked environment or an SSH environment |
+| Work in a repository on the other Mac | T3 LAN pairing, an SSH environment or optional T3 Connect |
 | Drive System Settings, installers and signed-in apps | Cua Driver or macOS Screen Sharing |
 | Run an isolated build or agent | A Cua Space when isolation is useful, otherwise a T3 thread |
 | Recover a broken agent connection | Apple Screen Sharing or ARD over Tailscale |
 
 ### Rollout order
 
-1. Install T3 Code on both Macs. Enable T3 Connect and the background service
-   on each host. Require approval for new devices.
-2. Link the two T3 environments in both directions when agents should be able
-   to delegate or continue work across machines.
-3. Install and sign in to Tailscale on both Macs. Give them durable names such
+1. Install T3 Code on both Macs. Enable T3 network access on each host and
+   create a one-time LAN pairing link.
+2. Install and sign in to Tailscale on both Macs. Give them durable names such
    as `home-mac` and `office-mac`, then verify SSH and the tailnet ACLs.
+3. Add the remote T3 environment from the other Mac over the Tailscale name.
 4. Bootstrap `dotfiles` and `agent-kit` independently on both Macs.
 5. Add Cua Driver or Cua Spaces only for GUI automation, desktop streaming or
    isolated Spaces. Keep Cua desktop sharing off until it is needed.
-6. Run the two-machine smoke matrix. Check T3 Connect, linked threads, SSH,
+6. Run the two-machine smoke matrix. Check T3 LAN pairing, delegated threads, SSH,
    a harmless remote command, and full-desktop recovery.
 
 ## Ownership
@@ -282,16 +287,18 @@ Complete Setup Assistant, create the user account, connect Wi-Fi, and leave the
 user signed in. macOS does not allow an external agent to grant its own
 Accessibility, Screen Recording, login or account permissions.
 
-### Preferred path: T3 Connect
+### Preferred path: T3 LAN pairing over Tailscale
 
-For a T3-centric two-Mac setup, enable T3 Connect on both Macs. In T3 Code,
-open **Settings → Sharing & access**, sign in, enable **T3 Connect**, and turn
-on the background service so closing the last app window does not stop the
-host. Require approval for new devices, then link the two environments when
-cross-machine delegation is useful.
+For a T3-centric two-Mac setup without a T3 account, install and sign in to
+Tailscale on both Macs. In T3 Code, open **Settings → Sharing & access**, enable
+**Network access**, and create a one-time pairing link. Pair from the other Mac
+over its Tailscale name. A headless host can use `t3 up --lan` and `t3 pair`
+instead. Keep the T3 background service enabled so closing the last app window
+does not stop the host.
 
-T3 Connect is the right path for managing T3 threads, projects, remote browser
-tabs and environment placement. It does not expose the entire macOS desktop.
+The paired T3 environment is the right path for managing T3 threads, projects,
+remote browser tabs and environment placement. It does not expose the entire
+macOS desktop. T3 Connect can be added later for access outside the tailnet.
 
 ### Optional path: Cua Spaces
 

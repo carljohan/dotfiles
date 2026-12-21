@@ -135,6 +135,46 @@ The first remote action on a newly connected Mac is a read-only identity and
 permission check. Do not start a GUI session when cua-driver reports no host
 Accessibility or Screen Recording grant.
 
+## Connecting a vanilla Mac
+
+The new Mac needs one short local setup before any remote tool can reach it.
+Complete Setup Assistant, create the user account, connect Wi-Fi, and leave the
+user signed in. macOS does not allow an external agent to grant its own
+Accessibility, Screen Recording, login or account permissions.
+
+### Preferred path: Cua Spaces
+
+1. From the existing Mac, open Cua Spaces or its web account and choose
+   **Computers > Add a computer**.
+2. Generate the one-time link or install command and use it on the new Mac.
+   The link expires and should be created only for this setup.
+3. Install Cua Spaces on the new Mac and approve the pairing on the existing
+   Mac. Cua's host setup uses an outbound relay, so no inbound router port is
+   required.
+4. On the new Mac, grant Screen Recording and Accessibility to Cua Spaces and
+   Cua Driver in System Settings. These grants cannot be completed by an agent.
+5. Enable desktop control for the paired computer. The agent can then inspect
+   the visible desktop, open Terminal, and run the terminal-first bootstrap.
+
+Cua Driver runs on the computer whose desktop it controls. Cua Spaces supplies
+the connection and host service needed to reach another Mac. Use a fresh
+one-time pairing link and revoke the computer when the setup is complete if
+ongoing remote access is not desired.
+
+### Fallback: Apple Remote Desktop
+
+Apple Remote Desktop is useful when Remote Management is already enabled on
+the new Mac, the target user exists, and the target is reachable on the same
+network or through an approved VPN. It can copy files, run commands and show a
+desktop. It does not create an agent endpoint by itself. The current agent
+would see an ARD viewer window rather than the target Mac's accessibility tree,
+which makes GUI automation and verification more brittle.
+
+Use ARD as a bootstrap bridge when it is already provisioned by policy. For a
+fully vanilla personal Mac, Cua Spaces is the more direct connection to an
+AI-driven handoff. The current Mac has Cua Driver installed but does not yet
+have Cua Spaces, so no pairing has been started.
+
 ## Friction observed on 2026-12-21
 
 - Cursor is intentionally excluded from the new Mac bootstrap. Git now uses

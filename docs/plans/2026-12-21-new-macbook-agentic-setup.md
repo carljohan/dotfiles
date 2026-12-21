@@ -9,6 +9,87 @@ Reach a useful agentic workstation with the smallest reliable bootstrap. The
 setup should be repeatable, resumable, and explicit about the few steps that
 must stay with the user because macOS or an account provider owns them.
 
+## Two-Mac architecture decision
+
+The home Mac and office Mac should each remain independently usable. They share
+source repositories and declarative setup through Git. They keep credentials,
+sessions, application state and managed worktrees on the machine that owns
+them.
+
+### Recommended layers
+
+| Layer | Recommended tool | What it provides |
+| --- | --- | --- |
+| Private network | Tailscale | Stable device names, encrypted reachability, SSH, and access control between the two Macs |
+| Agent-native desktop control | Cua Spaces plus Cua Driver | Computer pairing, outbound relay, desktop streaming, accessibility-tree actions, app control, device approval, audit and revocation |
+| Coding environment | T3 Code on both Macs | A local agent workspace on either machine, with SSH environments for the other machine where useful |
+| Human emergency administration | Apple Remote Desktop or macOS Screen Sharing over Tailscale | Full-screen observation and manual administration when an agent path is unavailable |
+
+Tailscale and Cua Spaces solve different parts of the problem. Tailscale is
+the dependable private transport for SSH, Git, services and T3 remote
+environments. Cua Spaces is the agent-facing control plane for desktops and
+isolated Spaces. Apple Remote Desktop is an administrative viewer and command
+tool, without the structured agent tools, pairing workflow or isolated agent
+runtime provided by Cua.
+
+### What Cua Spaces gives us
+
+- An account-level list of both Macs with device approval, audit history and
+  revocation.
+- An outbound relay, so pairing works across home and office networks without
+  router port forwarding.
+- A shared desktop that an agent can observe and control through Cua Driver's
+  window, accessibility, screenshot, keyboard and pointer tools.
+- Isolated Spaces that can run agents, commands and services on a selected Mac,
+  with lifecycle controls and optional host-network access.
+- A way to connect supported coding agents on each Mac while keeping their
+  sign-ins and local application state on that Mac.
+
+Cua Spaces does not manage power state, replace private-network access for
+arbitrary services, or synchronize T3 Code's sessions and provider settings.
+Those responsibilities stay with macOS power settings, Tailscale, Git and the
+native T3 installation on each computer.
+
+### Always-online requirements
+
+Remote reachability has two levels. Shell and service reachability needs a
+powered Mac, a working network and Tailscale. Desktop reachability also needs a
+logged-in graphical session, the Cua host helper, and macOS Accessibility and
+Screen Recording grants.
+
+For the office Mac, use continuous power, a stable network connection, wake or
+sleep settings that match the intended availability, and Cua's launch-at-login
+helper. For the laptop, true 24-hour desktop reachability requires power and a
+session that stays awake. A sleeping or closed laptop may remain visible in
+Tailscale while its desktop is unavailable. Auto-login trades security for
+post-reboot convenience and should be an explicit decision.
+
+### Management paths
+
+| Task | Primary path |
+| --- | --- |
+| Run a shell command on the other Mac | SSH over Tailscale |
+| Work in a repository on the other Mac | T3 SSH environment or a local T3 task on that Mac |
+| Drive System Settings, installers and signed-in apps | Cua desktop sharing and Cua Driver |
+| Run an isolated build or agent | A Cua Space on the selected Mac |
+| Recover a broken agent connection | Apple Screen Sharing or ARD over Tailscale |
+
+### Rollout order
+
+1. Install and sign in to Tailscale on both Macs. Give them durable names such
+   as `home-mac` and `office-mac`, then verify SSH and the tailnet ACLs.
+2. Pair both Macs in Cua Spaces. Keep desktop sharing off by default and turn
+   it on for setup or an interactive repair session. Grant TCC permissions on
+   each Mac once.
+3. Bootstrap `dotfiles` and `agent-kit` independently on both Macs.
+4. Install T3 Code on both Macs and configure each local provider and home.
+   Add the other Mac as an SSH environment when remote work from the current
+   T3 instance is useful.
+5. Run the two-machine smoke matrix. Check SSH, a harmless remote command, a
+   T3 task on each host, Cua desktop observation, and a Cua Space job.
+6. Keep ARD or Screen Sharing as a documented recovery path, rather than the
+   normal agent workflow.
+
 ## Ownership
 
 | Area | Owner | Result |

@@ -33,9 +33,6 @@
 "brew-cask:chatgpt" = "latest"
 "brew-cask:claude" = "latest"
 "brew-cask:cleanshot" = "latest"
-# Homebrew renamed the Cursor cask token to grok-build-app. The download and
-# command-line entry point still come from Cursor.
-"brew-cask:grok-build-app" = "latest"
 "brew-cask:mullvad-vpn" = "latest"
 "brew-cask:notion" = "latest"
 "brew-cask:notion-calendar" = "latest"

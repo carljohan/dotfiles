@@ -137,9 +137,9 @@ Accessibility or Screen Recording grant.
 
 ## Friction observed on 2026-12-21
 
-- Homebrew removed the `cursor` API token. The cask is now named
-  `grok-build-app`, while its download and CLI still come from Cursor. The
-  `mise.macos.toml` declaration now uses the current token.
+- Cursor is intentionally excluded from the new Mac bootstrap. Git now uses
+  the system `vi` editor and the shell no longer defines Cursor-specific
+  aliases.
 - `mise doctor` reports both shims and shell activation on the existing Mac.
   This is intentional for the current design because non-interactive SSH and
   background tools need shims while interactive shells use activation. Keep it
@@ -170,6 +170,7 @@ Accessibility or Screen Recording grant.
 
 ## Rollback
 
-The cask token change is reverted with Git. The plan itself is documentation
-and can be removed or superseded by a dated plan. No machine state, account,
-credential or application-owned directory is part of this change.
+The Cursor exclusion, editor fallback and alias removal are reverted with Git
+as one commit. The plan itself is documentation and can be removed or
+superseded by a dated plan. No machine state, account, credential or
+application-owned directory is part of this change.

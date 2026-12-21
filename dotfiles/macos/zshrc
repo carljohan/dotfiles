@@ -6,9 +6,7 @@ setopt share_history hist_ignore_all_dups hist_save_no_dups
 
 # Small, portable defaults.
 alias ll='ls -la'
-alias c='cursor .'
 alias reload='exec zsh -l'
-alias zconf='cursor "$HOME/code/github.com/carljohan/dotfiles"'
 
 yt-dlmp4() {
   yt-dlp --merge-output-format mp4 --postprocessor-args "ffmpeg:-preset veryfast" "$@"

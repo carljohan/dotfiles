@@ -224,6 +224,27 @@ outside Homebrew before applying casks. Cursor is excluded.
   Verify local desktop grants separately with `cua-driver call
   check_permissions '{}'` from the target host before UI work.
 
+## Check new T3 worktrees
+
+The project checkout and a new thread's worktree have separate ignored
+files and dependencies. For each project on the target, inspect the
+repository's setup instructions and T3 project scripts. Keep one setup
+script per project. Enable **Run on worktree create** and wait for setup
+to finish when the agent needs installed tools on its first turn.
+
+- Use `T3CODE_PROJECT_ROOT` to identify the durable clone. Verify the
+  working directory belongs to it before installing anything. Keep
+  automatic setup scoped to trusted, clean checkouts.
+- Use separate actions for starting servers and provisioning cloud
+  resources. Leave existing worktrees and user configuration alone.
+- Test from a new worktree. Check Git status after installers run and
+  verify the project-specific checks from the target shell. If each
+  worktree runs a server, test two simultaneous setups with another
+  port already occupied.
+- For a browser sign-in, open the target Mac's localhost address in
+  its work browser. Verify a fresh tab after authentication. A restored
+  login page can be stale even while the account works in another tab.
+
 ## Verify access after restart
 
 Arrange for someone to unlock FileVault on site. Save work and finish

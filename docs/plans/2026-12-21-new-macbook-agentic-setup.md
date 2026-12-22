@@ -85,8 +85,30 @@ hold off idle sleep during work. Check availability between tasks too.
 Use power, an external display and external input devices for supported
 closed-display operation. If the Mac must run closed without a monitor,
 see the [optional Amphetamine setup](../macos-app-inventory.md#closed-lid-operation).
-Test with the user nearby. Disconnect Screen Sharing, wait beyond the
-idle timeout and verify a fresh SSH command and T3 task before leaving.
+
+**Before disconnecting Screen Sharing**, check the target over SSH.
+`mise run --skip-tools awake status` warns when Screen Sharing holds a
+closed Mac awake. Before the checkout is available, use macOS tools.
+
+```sh
+pmset -g batt
+ioreg -r -k AppleClamshellState -d 1 | grep AppleClamshellState
+pmset -g assertions
+```
+
+A value of `Yes` for `AppleClamshellState` means the lid is closed.
+Screen Sharing can hold a sleep assertion and provide a virtual display.
+Disconnecting can put the Mac to sleep even with `sleep 0` on AC and
+an idle sleep hold.
+If closed-lid operation is untested and nobody can open the lid, keep the
+connection open and arrange local recovery before testing.
+
+With someone nearby, verify the intended power source and closed-display
+session. Release only setup holds you started, disconnect Screen Sharing
+and leave the Mac idle past the display timeout. From another machine,
+start a fresh SSH command and a T3 task. Check the power log for sleep
+or a network wake during the test. A successful reconnect after waking
+the Mac does not prove it stayed awake.
 
 ## Install the minimum
 
@@ -189,6 +211,10 @@ Test Tailscale, SSH and T3 separately. If all disappear, check power, lid
 and network. After recovery, check `pmset -g log` for `Idle Sleep` versus
 `Clamshell Sleep`. A sleeping display is compatible with remote work.
 A sleeping Mac may be unreachable despite its saved pairing.
+On the same LAN, try connecting to the Mac's known Bonjour name on an
+enabled service, for example `nc -vz -G 3 '<hostname>.local' 22`. Wake for
+network access may only give a short maintenance wake. Do not rely on
+Tailscale alone to wake a sleeping Mac from another network.
 
 Run `mise run new-machine:preflight` from the durable checkout and compare
 with a plain SSH command such as `command -v node && codex --version`.

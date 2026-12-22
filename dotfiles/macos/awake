@@ -40,9 +40,14 @@ pmset -g custom | awk '
   /^AC Power:/ {ac=1; next}
   /^[^ ]/ {ac=0}
   ac && $1 == "sleep" {print "AC idle sleep (minutes, 0 disables):", $2}'
-ioreg -r -k AppleClamshellState -d 1 | awk '
-  /"AppleClamshellState"/ {
-    print ($NF == "Yes" ? "Lid closed. An idle sleep hold cannot guarantee reachability." : "Lid open.")
+lid=$(ioreg -r -k AppleClamshellState -d 1 | awk '/"AppleClamshellState"/ {print $NF; exit}')
+case "$lid" in
+  Yes) echo "Lid closed. An idle sleep hold cannot guarantee reachability." ;;
+  No) echo "Lid open." ;;
+esac
+pmset -g | awk '
+  $1 == "SleepDisabled" && $2 == 1 {
+    print "System sleep disabled. Verify sleep is restored before transport."
   }'
 
 # launchd returns before caffeinate necessarily acquires its assertion.
@@ -70,7 +75,14 @@ while :; do
   sleep 0.2
   attempt=$((attempt + 1))
 done
-printf '%s\n' "$assertions" | awk '
+printf '%s\n' "$assertions" | awk -v lid="$lid" '
+  $1 == "pid" && $2 ~ /\(screensharingd\):$/ && $5 == "PreventSystemSleep" {
+    sharing = 1
+  }
   $1 ~ /^(PreventUserIdleSystemSleep|PreventSystemSleep|PreventUserIdleDisplaySleep)$/ {
     print "System-wide", $1, $2
+  }
+  END {
+    if (sharing && lid == "Yes")
+      print "Screen Sharing is holding the Mac awake. Disconnecting may put it to sleep. Arrange local recovery before testing."
   }'

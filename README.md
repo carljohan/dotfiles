@@ -6,7 +6,7 @@ Canonical checkout: `~/code/github.com/carljohan/dotfiles`
 
 ## New machine
 
-Copy, paste, done:
+For a lean Mac, follow [the staged setup](docs/plans/2026-12-21-new-macbook-agentic-setup.md) and add `--skip packages` to the last command. For the full inventory, run the following.
 
 ```sh
 curl -fsSL https://mise.run | sh
@@ -21,13 +21,9 @@ On a fresh Mac, sign in to the App Store first so bootstrap can install App Stor
 
 Check with `mise bootstrap status` and `mise doctor`, then open a fresh shell.
 
-For a staged setup with a local-agent handoff, remote-desktop boundaries, and
-the friction found during the latest audit, see
-[`docs/plans/2026-12-21-new-macbook-agentic-setup.md`](docs/plans/2026-12-21-new-macbook-agentic-setup.md).
-
-The plan groups manual account and privacy gates into short checkpoints. After
-each checkpoint, run `mise run new-machine:preflight` and let the local agent
-continue with deterministic work.
+Run `mise run new-machine:preflight` after each phase. It checks executable
+discovery, provider startup, the T3 service and AC idle sleep without asking
+for credentials.
 
 Then install agent state from the private `carljohan/agent-kit` repository and follow its new-machine checklist in `docs/app-configuration.md`. It covers the one-time Codex system layer and shared Claude settings (`/etc/codex/config.toml` and a Claude managed-settings drop-in, or `codex-shared` and `--settings` without root), which gives sandboxed Codex tasks their `PATH`, Git identity, and approval defaults.
 

@@ -78,49 +78,34 @@ else
   printf 'command-line-tools: not-applicable\n'
 fi
 
-for command_name in git gh mise node pnpm claude codex cua-driver ardia op gpg; do
+for command_name in git gh mise node pnpm claude codex codex-code-mode-host t3 tailscale cua-driver ardia op gpg brew; do
   if command -v "$command_name" >/dev/null 2>&1; then
-    printf 'command %-12s ready\n' "$command_name"
+    printf 'command %-20s found\n' "$command_name"
   else
-    printf 'command %-12s missing\n' "$command_name"
+    printf 'command %-20s missing\n' "$command_name"
   fi
 done
 
-if command -v cua >/dev/null 2>&1; then
-  cua_auth_status="$(cua auth status 2>&1 || true)"
-  case "$cua_auth_status" in
-  *"needs access"* | *"keychain"*)
-    printf 'cua-auth: keychain-approval-needed\n'
-    ;;
-  *"Not logged in"* | *"not signed in"*)
-    printf 'cua-auth: sign-in-needed\n'
-    ;;
-  *)
-    printf 'cua-auth: signed-in\n'
-    ;;
-  esac
-  cua_host_status="$(cua host status 2>&1 || true)"
-  case "$cua_host_status" in
-  *"not set up for access"*)
-    printf 'cua-host: not-configured\n'
-    ;;
-  *"sharing: off"*)
-    printf 'cua-host: configured-stopped\n'
-    ;;
-  *)
-    printf 'cua-host: configured\n'
-    ;;
-  esac
+# An installed wrapper can still fail when an SSH shell cannot find Node.
+for tool in node pnpm claude codex; do
+  if "$tool" --version >/dev/null 2>&1; then
+    printf 'launch %-21s ok\n' "$tool"
+  else
+    printf 'launch %-21s failed (check PATH and bootstrap)\n' "$tool"
+  fi
+done
+
+if [ "$(uname -s)" = Darwin ]; then
+  if launchctl print "gui/$(id -u)/com.t3tools.t3code.service" 2>/dev/null |
+      grep -q 'state = running'; then
+    printf 'T3 background service: running\n'
+  else
+    printf 'T3 background service: not confirmed\n'
+  fi
+  pmset -g custom | awk '/^AC Power:/ {ac=1; next} /^[^ ]/ {ac=0} ac && $1 == "sleep" {print "AC idle sleep (minutes, 0 disables):", $2}'
 fi
 
-if command -v op >/dev/null 2>&1; then
-  # Do not call `op whoami` here. A signed-in 1Password CLI may prompt for
-  # Touch ID, which would turn a read-only preflight into an interactive gate.
-  printf 'onepassword-cli: installed (sign-in checked after user approval)\n'
-fi
-
-printf '\nNext deterministic step: clone dotfiles if needed, then run `mise bootstrap --locked`.\n'
-printf 'Pause for account, privacy, Touch ID, passkey and payment prompts.\n'
+printf '\nAccount access and desktop permissions require separate checks.\n'
 '''
 
 [tasks."claude:status"]

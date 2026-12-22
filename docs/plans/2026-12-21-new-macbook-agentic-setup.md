@@ -126,7 +126,9 @@ App Store inventory, run the following in the checkout.
 
 Inspect existing files before resolving a symlink conflict. A GUI installer
 can append PATH lines to a linked file and change the checkout. Check
-`git status --short` before updating.
+`git status --short` before updating. If a tool added `~/.local/bin`
+again, verify the managed PATH in a fresh login shell and over SSH before
+removing just the duplicate lines.
 
 Before interrupting the user, separate missing tools from missing consent.
 An agent can install tools, fix PATH, configure Ardia and retry a failed
@@ -164,6 +166,13 @@ starting a device login in the user's terminal. A non-interactive SSH
 session can lack Keychain access. Use the private checklist for signing
 while the user is available. Verify a signed commit in a temporary repository.
 
+The GitHub CLI may append HTTPS helper entries to a symlinked
+`~/.gitconfig`. On a Mac with a machine-specific helper path, keep those
+entries in Git's per-user `~/.config/git/config` instead. Check for an
+existing file and a custom `XDG_CONFIG_HOME` first. Preserve the empty
+helper that resets the inherited list for each host. Compare effective
+settings and repeat a private `git ls-remote` from the desktop session.
+
 ## Finish browser setup
 
 If Ardia is absent, use `mise bootstrap packages apply brew-cask:ardia`.
@@ -173,6 +182,15 @@ browser, Dock and login items unchanged, select **Command Line** and click
 **Set up agents**. For an existing profile use Settings → Plugins → Command
 Line. Check `ardia tabs >/dev/null` to verify the connection without logging
 open tabs. Keep browser sign-ins on the device.
+
+Over SSH, reuse one named session with `ardia browse --session <name>`. A
+new session per command can exhaust the browser's connection limit. Close
+only the session you opened. For 1Password, check the intended profile
+with `ardia call extensions.list --json` and use `extensions.install` with the
+[official store listing](https://chromewebstore.google.com/detail/1password-password-manager/aeblfdkhhhdcdjpifhhbdiojplfjncoa).
+The store opening is an intermediate step. Verify the extension is enabled
+and let the user unlock it. Check website sign-ins separately from CLI
+access.
 
 Leave optional apps for later. For the full app list, review `mise bootstrap plan` and rerun
 `mise bootstrap --locked` in a real terminal with the operator available

@@ -42,10 +42,19 @@ Keep this an explicit choice for a stationary Mac.
    and screen lock. Clear **Allow system to sleep when display is closed**
    for that trigger. The vendor recommends restarting an existing
    closed-display session after installing the helper.
-4. With someone nearby, test a fresh SSH connection and T3 task with the
-   lid closed and Screen Sharing disconnected. Confirm sleep is restored
-   on battery before putting the Mac in a bag. A reboot can still require
-   local login before Amphetamine starts.
+4. With the lid open, unplug and reconnect power. On battery, the
+   Amphetamine trigger should release and `pmset -g` should stop showing
+   `SleepDisabled 1`. On AC, verify both return. Other apps can still
+   prevent sleep. Check before putting the Mac in a bag.
+5. Test a fresh SSH connection, T3 and Screen Sharing from a second
+   network, such as a phone hotspot on the controller. Check the actual
+   services even when Tailscale ping succeeds. Follow the
+   [closed-lid test](plans/2026-12-21-new-macbook-agentic-setup.md#power-during-setup)
+   with someone nearby.
+6. To test restart recovery, first finish active tasks, save work and
+   arrange local FileVault unlock. Keep the lid open and the charger
+   connected. Verify a new boot time, then check Tailscale, SSH, T3,
+   tunnels and the AC trigger before launching any of them by hand.
 
 ## Browser extensions
 

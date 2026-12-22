@@ -1,9 +1,9 @@
 export MISE_AUTO_ENV=true
-export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 
 case $- in
   *i*) ;;
-  *) return ;;
+  *) export PATH="$HOME/.local/share/mise/shims:$PATH"; return ;;
 esac
 
 HISTCONTROL=ignoreboth:erasedups

@@ -6,4 +6,10 @@ elif [[ -x /usr/local/bin/brew ]]; then
 fi
 
 typeset -U path PATH
-path=("$HOME/.local/bin" "$HOME/.local/share/mise/shims" $path)
+path=("$HOME/.local/bin" $path)
+
+# Interactive shells use `mise activate` from zshrc. Keep shims for
+# non-interactive login shells, which do not load zshrc.
+if [[ ! -o interactive ]]; then
+  path=("$HOME/.local/share/mise/shims" $path)
+fi

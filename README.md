@@ -93,7 +93,7 @@ Review the lockfile changes, bootstrap both machines, then push.
 - Both provider CLIs track their latest release. `mise run providers:update` updates Codex through npm and Claude Code through its native updater, updates cua-driver on macOS without its agent wiring when its sessions are idle, and stops its idle daemon if the version changed, then runs both status checks; run it on each host, including Bifrost, when a release lands. Restart T3 afterwards so new sessions use the new Codex.
 - `dotfiles/` contains the actual configs: `common/` (gitconfig, global gitignore, starship), `macos/` (zsh, Git platform settings), `linux/` (bash, Git platform settings).
 - The prompt is Starship, initialized from each shell's native startup file.
-- Mise shims go on `PATH` before interactive-shell setup, so SSH commands and background tools resolve the same pinned runtimes.
+- Interactive shells use mise activation, while non-interactive shells keep mise shims on `PATH` so SSH commands and background tools resolve the same pinned runtimes.
 - Apps deliberately managed outside bootstrap are listed in [`docs/macos-app-inventory.md`](docs/macos-app-inventory.md).
 
 ## Not in this repo

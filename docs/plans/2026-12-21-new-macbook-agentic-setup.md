@@ -47,11 +47,11 @@ ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=5 \
   "${TARGET_USER:?Set TARGET_USER to the Mac username}@$TARGET_HOST" 'hostname; id -un; sw_vers; uname -m; sysctl -n hw.model'
 ```
 
-Use SSH over Tailscale for shell work. Cua Spaces can help with initial
-access or an isolated desktop. A Cua relay warning means the relay can read
-the session even when mesh status shows a LAN route. Keep credentials,
-pairing data and private documents out of that path. No Cua or T3 cloud
-account is needed for SSH, Screen Sharing or T3 LAN pairing.
+Use SSH over Tailscale for shell work. Cua Spaces was considered during the
+initial setup, but it is not part of the current baseline. A Cua relay warning
+means the relay can read the session even when mesh status shows a LAN route.
+Keep credentials, pairing data and private documents out of that path. No Cua
+or T3 cloud account is needed for SSH, Screen Sharing or T3 LAN pairing.
 
 Before the user leaves, start the hold below and verify `xcrun --version`
 on the target. An absent Command Line Tools install needs a desktop prompt.

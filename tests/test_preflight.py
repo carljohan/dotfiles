@@ -45,6 +45,31 @@ class PreflightTests(unittest.TestCase):
         with patch("subprocess.check_output", side_effect=subprocess.TimeoutExpired("test", 5)):
             self.assertIsNone(report["read"]("test"))
 
+    def test_mac_state_reports_cua_version_daemon_and_grants(self):
+        def read(*cmd):
+            if cmd == ("cua-driver", "--version"):
+                return b"cua-driver 0.84.1\n"
+            if cmd == ("cua-driver", "status"):
+                return b"Cua Driver daemon is running\n"
+            if cmd == ("cua-driver", "permissions", "status", "--json"):
+                return b'{"accessibility":true,"screen_recording":false}'
+            if cmd[0] == "/bin/launchctl":
+                return None
+            return None
+
+        with patch.dict(report, read=read):
+            state = report["mac_state"]({"cua-driver": "found", "tailscale": "missing", "ardia": "missing"})
+
+        self.assertEqual(
+            state["cua_driver"],
+            {
+                "version": "0.84.1",
+                "daemon": "running",
+                "accessibility": True,
+                "screen_recording": False,
+            },
+        )
+
     def test_lock_requires_matching_console_user_and_explicit_flag(self):
         user = {"kCGSSessionOnConsoleKey": True, "kCGSSessionUserIDKey": os.getuid()}
 

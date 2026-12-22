@@ -105,6 +105,33 @@ def mac_state(tools):
         "screen": screen_lock(),
         "tailnet": "unknown",
     }
+    if tools["cua-driver"] == "found":
+        version_raw = read("cua-driver", "--version")
+        daemon_raw = read("cua-driver", "status")
+        permissions_raw = read("cua-driver", "permissions", "status", "--json")
+        version = "unknown"
+        if version_raw:
+            fields = version_raw.decode(errors="replace").split()
+            if len(fields) >= 2 and fields[0] == "cua-driver":
+                version = fields[1]
+        permissions = {}
+        if permissions_raw:
+            try:
+                candidate = json.loads(permissions_raw)
+                if isinstance(candidate, dict):
+                    permissions = {
+                        name: candidate[name]
+                        for name in ("accessibility", "screen_recording")
+                        if isinstance(candidate.get(name), bool)
+                    }
+            except (TypeError, ValueError, UnicodeDecodeError):
+                pass
+        state["cua_driver"] = {
+            "version": version,
+            "daemon": "running" if daemon_raw and b"daemon is running" in daemon_raw else "stopped",
+            "accessibility": permissions.get("accessibility", "unknown"),
+            "screen_recording": permissions.get("screen_recording", "unknown"),
+        }
     if tools["tailscale"] == "found":
         try:
             ts = runpy.run_path(str(MAC / "tailnet.py"))
@@ -142,6 +169,12 @@ def main():
     if "mac" in data:
         if tools["ardia"] != "found" and mac["ardia_app"]:
             print("Ardia app installed. Check Settings > Plugins > Command Line and PATH.")
+        if "cua_driver" in mac:
+            driver = mac["cua_driver"]
+            grants = "accessibility={}, screen_recording={}".format(
+                driver["accessibility"], driver["screen_recording"]
+            )
+            print(f"Cua Driver: {driver['version']} ({driver['daemon']}; {grants})")
         print("T3 background service:", "running" if mac["t3_running"] else "not confirmed")
         if tools["tailscale"] == "found":
             messages = runpy.run_path(str(MAC / "tailnet.py"))["messages"]

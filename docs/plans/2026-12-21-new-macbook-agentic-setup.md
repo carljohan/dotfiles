@@ -52,12 +52,19 @@ can append PATH lines to a linked file and change the checkout. Check
 ## Add development tools in one administrator session
 
 On Apple silicon, get `Homebrew.pkg` from the [official Homebrew
-release](https://github.com/Homebrew/brew/releases/latest). Match the
-published SHA-256 and check the package with `pkgutil --check-signature`
-and `spctl --assess --type install`. The user can open it in Finder over
-Screen Sharing and approve the installer in macOS. Open a fresh shell as
-the same user. Install just the tools for signing, search, Git's configured
-pager and shell checks from the dotfiles checkout.
+release](https://github.com/Homebrew/brew/releases/latest). Download it to
+a private directory created with `mktemp -d`. Opening a package in Downloads
+through desktop automation can prompt for access to the whole folder.
+Match the published SHA-256 and check the package with
+`pkgutil --check-signature` and `spctl --assess --type install`.
+
+An agent with local desktop access can open the verified package in Apple
+Installer and advance to **Install**. Leave administrator authorization to
+the user over Screen Sharing. If opening the package times out, check for
+an existing installer window and privacy prompts before trying again.
+After the installer finishes, open a fresh shell as the same user. Install
+just the tools for signing, search, Git's configured pager and shell checks
+from the dotfiles checkout.
 
 ```sh
 mise bootstrap packages apply brew:gnupg brew:pinentry-mac brew:ripgrep brew:git-delta brew:shellcheck
@@ -69,8 +76,11 @@ a signed commit in a temporary repository before relying on remote commits.
 
 If Ardia is absent, use `mise bootstrap packages apply brew-cask:ardia`.
 The signed app from the same upstream release can also be installed before
-Homebrew. Open Ardia and enable Settings → Plugins → Command Line. Verify
-with `ardia tabs` locally. Keep browser sign-ins on the device.
+Homebrew. On first launch the agent can skip imports, leave the default
+browser, Dock and login items unchanged, select **Command Line** and click
+**Set up agents**. For an existing profile use Settings → Plugins → Command
+Line. Check `ardia tabs >/dev/null` to verify the connection without logging
+open tabs. Keep browser sign-ins on the device.
 
 For the full app list, review `mise bootstrap plan` and rerun
 `mise bootstrap --locked` in a real terminal with the operator available

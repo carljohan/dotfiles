@@ -169,6 +169,12 @@ outside Homebrew before applying casks. Cursor is excluded.
   directional. Pair the reverse direction if the second Mac should manage
   the first. Check `t3 environment list` and renewal dates on both machines.
   Use the environment's own projects and provider homes.
+- For the desktop's **Run on** picker, register the same Git repositories
+  on both machines. In **Settings → Environments**, “known only through a
+  link” means the desktop still needs a direct connection. Open a previous
+  delegated task on the target and choose **Connect to interact**. A full
+  access link with permission to manage access can pair the desktop in one
+  click. Verify the target under **New thread → Run on** for each project.
 - Install agent-kit from its durable private clone. Set provider PATHs
   explicitly, including `~/.local/bin` and the mise shims as absolute paths.
   Use the private setup guide to test each provider in a fresh child.

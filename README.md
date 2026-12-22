@@ -34,8 +34,9 @@ After it finishes, resume at `git clone`.
 Check with `mise bootstrap status` and `mise doctor`, then open a fresh shell.
 
 Run `mise run new-machine:preflight` after each phase. It checks executable
-discovery, provider startup, the T3 service, power source, lid and sleep
-assertions without asking for credentials.
+discovery, provider startup, the T3 service, local Tailscale state, the
+Serve HTTPS name, power source, lid and sleep assertions. For unattended
+Macs, [test recovery after login](docs/plans/2026-12-21-new-macbook-agentic-setup.md#verify-access-after-restart).
 
 Then install agent state from the private `carljohan/agent-kit` repository and follow its new-machine checklist in `docs/app-configuration.md`. It covers the one-time Codex system layer and shared Claude settings (`/etc/codex/config.toml` and a Claude managed-settings drop-in, or `codex-shared` and `--settings` without root), which gives sandboxed Codex tasks their `PATH`, Git identity, and approval defaults.
 

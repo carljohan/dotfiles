@@ -29,7 +29,8 @@ leave that step pending and continue independent work.
 
 1. Plug the Mac in, connect Wi-Fi and keep the lid open. Leave screen lock
    enabled.
-2. Install Tailscale and sign in on both Macs. In System Settings → General →
+2. Set the Mac's final name before pairing. Install Tailscale and sign in
+   on both Macs. Enable launch at login. In System Settings → General →
    Sharing, allow Remote Login only for the target user and enable Screen
    Sharing for the intended users. Restrict access to trusted devices.
    Screen Sharing is the manual recovery path. Test it with Finder → Go →
@@ -222,6 +223,45 @@ outside Homebrew before applying casks. Cursor is excluded.
   versions and success of a private Git read. Check the return link too.
   Verify local desktop grants separately with `cua-driver call
   check_permissions '{}'` from the target host before UI work.
+
+## Verify access after restart
+
+Arrange for someone to unlock FileVault on site. Save work and finish
+active tasks first. Leave power connected and the lid open. After login,
+check a fresh SSH command, T3 project listing, Screen Sharing and the AC
+trigger from the controller before starting anything manually.
+
+If SSH works but T3 reports a certificate error, run the preflight on
+the target. Compare the MagicDNS name in `tailscale status` with
+`tailscale serve status` and the saved T3 URL. A Mac rename can leave
+both pointing at an older name. If the previous name was this Mac's
+and is still free, set `PREVIOUS_NAME` to its short name and run
+`tailscale set --hostname="${PREVIOUS_NAME:?}"`. Verify HTTPS from the
+controller with certificate checks enabled. To follow the Mac name again, use
+`tailscale set --hostname=` and update Serve and the clients together.
+
+If Tailscale launches but stays stopped, check `tailscale status` on the
+target. The VPN indicator alone can be misleading. For a stationary Mac
+that should connect at every login, there is an optional one-shot fallback.
+Use it only with the standalone app in `/Applications`, Command Line Tools,
+the durable clone and a working sign-in. From that clone, run once.
+
+```sh
+job=com.carljohan.dotfiles.tailscale-login
+dest="$HOME/Library/LaunchAgents/$job.plist"
+mkdir -p "$HOME/Library/LaunchAgents"
+test ! -e "$dest" && test ! -L "$dest" &&
+  install -m 600 dotfiles/macos/tailscale-login.plist "$dest" &&
+  launchctl bootstrap "gui/$(id -u)" "$dest"
+```
+
+After 30 seconds the job checks for a stopped client with an existing
+node key. It tries `tailscale up` once with the saved settings. It leaves
+login prompts to the user. It never runs before disk unlock or monitors
+later disconnects. Check `launchctl print "gui/$(id -u)/$job"` for exit
+code zero and repeat the remote checks. To disable, boot out this job
+with `launchctl bootout "gui/$(id -u)/$job"` and move its verified plist
+out of LaunchAgents. Leave Tailscale's own login item in place.
 
 ## Resume after a disconnect
 

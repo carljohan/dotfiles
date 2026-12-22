@@ -108,6 +108,9 @@ if [ "$(uname -s)" = Darwin ]; then
     printf 'T3 background service: not confirmed\n'
   fi
   root=$(dirname "$(realpath "$MISE_TASK_FILE")")
+  if command -v tailscale >/dev/null 2>&1 && xcrun --find python3 >/dev/null 2>&1; then
+    /usr/bin/python3 -I "$root/dotfiles/macos/tailnet.py" || :
+  fi
   sh "$root/dotfiles/macos/awake" status
 fi
 

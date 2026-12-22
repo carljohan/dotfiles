@@ -6,7 +6,11 @@ Canonical checkout: `~/code/github.com/carljohan/dotfiles`
 
 ## New machine
 
-For a lean Mac, follow [the staged setup](docs/plans/2026-12-21-new-macbook-agentic-setup.md) and add `--skip packages` to the last command. For the full inventory, run the following.
+For a lean Mac, start with [when the user needs to be present](docs/plans/2026-12-21-new-macbook-agentic-setup.md#when-the-user-needs-to-be-present).
+Use `--skip packages` on the first bootstrap. Leave App Store sign-in
+and optional apps for later.
+
+For the full inventory, sign in to the App Store first and run the following.
 
 ```sh
 curl -fsSL https://mise.run | sh
@@ -17,7 +21,8 @@ cd ~/code/github.com/carljohan/dotfiles
 ~/.local/bin/mise bootstrap --locked
 ```
 
-On a fresh Mac, sign in to the App Store first so bootstrap can install App Store apps. The `git clone` triggers the Xcode Command Line Tools install — accept it, then rerun the commands from `git clone` onward.
+On a fresh Mac, `git clone` can trigger the Command Line Tools installer.
+After it finishes, resume at `git clone`.
 
 Check with `mise bootstrap status` and `mise doctor`, then open a fresh shell.
 
@@ -70,6 +75,6 @@ Review the lockfile changes, bootstrap both machines, then push.
 ## Not in this repo
 
 - Credentials and private keys. The macOS bootstrap installs `gpg` and `pinentry-mac`, but the Git signing key is restored from 1Password by the agent-kit new-machine checklist.
-- Sign-ins. Tailscale (needed to reach Bifrost), 1Password, and each app sign in by hand after bootstrap.
+- Sign-ins. The user approves Tailscale during initial access and completes the remaining required logins in the native apps.
 - Agent state and personal Agent Skills/MCP config — those live in the private `carljohan/agent-kit` repository.
 - Project-specific setup — that belongs in each project's own repo.

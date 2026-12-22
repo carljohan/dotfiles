@@ -1,15 +1,35 @@
 # Set up a second Mac for agent work
 
-Status as of 2026-12-22 — tested on an Apple silicon Mac from an existing
-desktop login. The private agent-kit guide covers provider credentials and
-connections to work services. This guide covers the machine.
+Start from a signed-in macOS desktop. The machine steps were tested on
+Apple silicon. The private agent-kit guide covers account access and signing.
+
+## When the user needs to be present
+
+Aim for initial access and one planned return. Each native prompt still
+needs its own decision. Skip steps that already work.
+
+| When | User | Agent |
+| --- | --- | --- |
+| Initial access | Log in, connect power and Wi-Fi, keep the lid open. Approve Tailscale and choose who may connect. | Check power, SSH and Screen Sharing. Open the Command Line Tools installer if needed. |
+| While the user is away | Nothing scheduled. | Run the lean bootstrap, stage verified installers and collect the remaining blockers. |
+| Planned return | Review system prompts and handle the remaining account and signing requests. | Open each window in turn, advance to authorization and check the result. |
+| Afterwards | Return only for a new decision or a physical problem. | Finish unattended work and verify it in a fresh agent session. |
+
+If no agent can reach the desktop yet, the user starts the first connection
+locally. Test Screen Sharing from the controller before relying on it for
+the second visit. Complete any local-only biometric or physical security
+key steps while the user is at the Mac. A restart can require a local login.
+
+Give the user one short list of the expected prompts and where they will
+appear. Start expiring logins only when the user is ready. Check the
+result directly before asking for help again. If a prompt is declined,
+leave that step pending and continue independent work.
 
 ## Get one reliable connection first
 
 1. Plug the Mac in, connect Wi-Fi and keep the lid open. In Battery → Options,
    prevent automatic sleep on power adapter when the display is off. Leave
-   screen lock enabled. After a restart, FileVault and the user login may
-   need a person before login agents can run.
+   screen lock enabled.
 2. Install Tailscale and sign in on both Macs. In System Settings → General →
    Sharing, allow Remote Login only for the target user and enable Screen
    Sharing for the intended users. Restrict access to trusted devices.
@@ -49,7 +69,15 @@ Inspect existing files before resolving a symlink conflict. A GUI installer
 can append PATH lines to a linked file and change the checkout. Check
 `git status --short` before updating.
 
-## Add development tools in one administrator session
+Before interrupting the user, separate missing tools from missing consent.
+An agent can install tools, fix PATH, configure Ardia and retry a failed
+launch. Preflight reports command availability. It does not test sign-in.
+
+## Prepare the administrator and account prompts
+
+Stage 1Password in `/Applications` and keep its signed CLI in a durable
+location. Links into a package manager's staging cache can break on cleanup.
+Use the Mac's native prompts for sign-in and CLI integration.
 
 On Apple silicon, get `Homebrew.pkg` from the [official Homebrew
 release](https://github.com/Homebrew/brew/releases/latest). Download it to
@@ -71,8 +99,13 @@ mise bootstrap packages apply brew:gnupg brew:pinentry-mac brew:ripgrep brew:git
 mise run new-machine:preflight
 ```
 
-Restore the signing key separately using the private checklist. Confirm
-a signed commit in a temporary repository before relying on remote commits.
+If `gh` is missing, install it with `mise bootstrap packages apply brew:gh`.
+Check private repository access from the intended desktop session before
+starting a device login in the user's terminal. A non-interactive SSH
+session can lack Keychain access. Use the private checklist for signing
+while the user is available. Verify a signed commit in a temporary repository.
+
+## Finish browser setup
 
 If Ardia is absent, use `mise bootstrap packages apply brew-cask:ardia`.
 The signed app from the same upstream release can also be installed before
@@ -82,17 +115,10 @@ browser, Dock and login items unchanged, select **Command Line** and click
 Line. Check `ardia tabs >/dev/null` to verify the connection without logging
 open tabs. Keep browser sign-ins on the device.
 
-For the full app list, review `mise bootstrap plan` and rerun
+Leave optional apps for later. For the full app list, review `mise bootstrap plan` and rerun
 `mise bootstrap --locked` in a real terminal with the operator available
 for administrator and App Store prompts. Check for apps already installed
 outside Homebrew before applying casks. Cursor is excluded.
-
-Install 1Password in `/Applications`, enable CLI integration and approve
-privacy prompts on the Mac. Keep the signed CLI in a durable location.
-Links into a package manager's staging cache can break on cleanup.
-Complete GitHub device login in the user's
-terminal. Check private repository access from the actual T3 session before
-repeating a login. A non-interactive SSH session can lack Keychain access.
 
 ## Hand off to T3
 

@@ -109,11 +109,24 @@ def mac_state(tools):
         version_raw = read("cua-driver", "--version")
         daemon_raw = read("cua-driver", "status")
         permissions_raw = read("cua-driver", "permissions", "status", "--json")
+        health_raw = (
+            read("cua-driver", "call", "health_report", "{}")
+            if daemon_raw and b"daemon is running" in daemon_raw
+            else None
+        )
         version = "unknown"
+        daemon_version = "unknown"
         if version_raw:
             fields = version_raw.decode(errors="replace").split()
             if len(fields) >= 2 and fields[0] == "cua-driver":
                 version = fields[1]
+        if health_raw:
+            try:
+                candidate = json.loads(health_raw)
+                if isinstance(candidate, dict) and isinstance(candidate.get("driver_version"), str):
+                    daemon_version = candidate["driver_version"]
+            except (TypeError, ValueError, UnicodeDecodeError):
+                pass
         permissions = {}
         if permissions_raw:
             try:
@@ -128,6 +141,7 @@ def mac_state(tools):
                 pass
         state["cua_driver"] = {
             "version": version,
+            "daemon_version": daemon_version,
             "daemon": "running" if daemon_raw and b"daemon is running" in daemon_raw else "stopped",
             "accessibility": permissions.get("accessibility", "unknown"),
             "screen_recording": permissions.get("screen_recording", "unknown"),
@@ -174,7 +188,9 @@ def main():
             grants = "accessibility={}, screen_recording={}".format(
                 driver["accessibility"], driver["screen_recording"]
             )
-            print(f"Cua Driver: {driver['version']} ({driver['daemon']}; {grants})")
+            daemon_version = driver["daemon_version"]
+            loaded = f", daemon {daemon_version}" if daemon_version != "unknown" else ""
+            print(f"Cua Driver: {driver['version']}{loaded} ({driver['daemon']}; {grants})")
         print("T3 background service:", "running" if mac["t3_running"] else "not confirmed")
         if tools["tailscale"] == "found":
             messages = runpy.run_path(str(MAC / "tailnet.py"))["messages"]

@@ -53,6 +53,8 @@ class PreflightTests(unittest.TestCase):
                 return b"Cua Driver daemon is running\n"
             if cmd == ("cua-driver", "permissions", "status", "--json"):
                 return b'{"accessibility":true,"screen_recording":false}'
+            if cmd == ("cua-driver", "call", "health_report", "{}"):
+                return b'{"driver_version":"0.84.0"}'
             if cmd[0] == "/bin/launchctl":
                 return None
             return None
@@ -64,6 +66,7 @@ class PreflightTests(unittest.TestCase):
             state["cua_driver"],
             {
                 "version": "0.84.1",
+                "daemon_version": "0.84.0",
                 "daemon": "running",
                 "accessibility": True,
                 "screen_recording": False,

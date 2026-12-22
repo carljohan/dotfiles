@@ -52,8 +52,18 @@ cua="$HOME/.local/bin/cua-driver"
 if [ "$(uname -s)" = Darwin ] && [ -x "$cua" ]; then
   # --apply reruns the vendor installer. Keep it from registering MCP servers
   # in agent configs or editing shell startup files.
+  before="$("$cua" --version)"
   CUA_DRIVER_NO_CONNECT=1 CUA_DRIVER_NO_TEST=1 CUA_DRIVER_NO_MODIFY_PATH=1 "$cua" update --apply
-  "$cua" --version
+  after="$("$cua" --version)"
+  printf '%s\n' "$after"
+  # The installer can miss a running daemon, which then keeps the old version.
+  if [ "$before" != "$after" ] && "$cua" status >/dev/null 2>&1; then
+    if "$cua" sessions --json | grep -Eq '"count": *0[,}]' && "$cua" stop; then
+      printf 'Stopped the idle cua-driver daemon so its next start uses the new version.\n'
+    else
+      printf 'The cua-driver daemon may still run the old version. When its sessions end, run: cua-driver stop\n'
+    fi
+  fi
   "$cua" status >/dev/null 2>&1 || printf 'cua-driver is stopped. The mac-computer-use skill starts it on demand.\n'
 fi
 mise run codex:status

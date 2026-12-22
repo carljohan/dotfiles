@@ -107,7 +107,8 @@ if [ "$(uname -s)" = Darwin ]; then
   else
     printf 'T3 background service: not confirmed\n'
   fi
-  pmset -g custom | awk '/^AC Power:/ {ac=1; next} /^[^ ]/ {ac=0} ac && $1 == "sleep" {print "AC idle sleep (minutes, 0 disables):", $2}'
+  root=$(dirname "$(realpath "$MISE_TASK_FILE")")
+  sh "$root/dotfiles/macos/awake" status
 fi
 
 printf '\nAccount access and desktop permissions require separate checks.\n'

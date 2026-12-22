@@ -10,7 +10,7 @@ needs its own decision. Skip steps that already work.
 
 | When | User | Agent |
 | --- | --- | --- |
-| Initial access | Log in, connect power and Wi-Fi, keep the lid open. Approve Tailscale and choose who may connect. | Check power, SSH and Screen Sharing. Open the Command Line Tools installer if needed. |
+| Initial access | Log in, connect power and Wi-Fi, keep the lid open. Approve Tailscale and choose who may connect. | Protect the first SSH session from idle sleep. Check power and Screen Sharing. Open the Command Line Tools installer if needed. |
 | While the user is away | Nothing scheduled. | Run the lean bootstrap, stage verified installers and collect the remaining blockers. |
 | Planned return | Review system prompts and handle the remaining account and signing requests. | Open each window in turn, advance to authorization and check the result. |
 | Afterwards | Return only for a new decision or a physical problem. | Finish unattended work and verify it in a fresh agent session. |
@@ -27,9 +27,8 @@ leave that step pending and continue independent work.
 
 ## Get one reliable connection first
 
-1. Plug the Mac in, connect Wi-Fi and keep the lid open. In Battery → Options,
-   prevent automatic sleep on power adapter when the display is off. Leave
-   screen lock enabled.
+1. Plug the Mac in, connect Wi-Fi and keep the lid open. Leave screen lock
+   enabled.
 2. Install Tailscale and sign in on both Macs. In System Settings → General →
    Sharing, allow Remote Login only for the target user and enable Screen
    Sharing for the intended users. Restrict access to trusted devices.
@@ -51,6 +50,44 @@ the session even when mesh status shows a LAN route. Keep credentials,
 pairing data and private documents out of that path. No Cua or T3 cloud
 account is needed for SSH, Screen Sharing or T3 LAN pairing.
 
+## Power during setup
+
+As soon as SSH works, the agent can run `/usr/bin/caffeinate -i -t 7200`
+in a dedicated foreground session on the target while preparing Command
+Line Tools, Git and mise. Keep that session connected until the launchd
+hold below is active, then end the foreground command. No installer,
+administrator access or App Store login is needed.
+
+The lean bootstrap starts a two-hour idle sleep hold and also protects
+the bootstrap command for its entire run. To start the timer even before
+installing mise, run `sh dotfiles/macos/awake start` from the trusted
+checkout. Once mise is available, use these commands on the target.
+
+```sh
+mise run --skip-tools awake status
+mise run --skip-tools awake start
+mise run --skip-tools awake stop
+```
+
+`start` renews the timer. Verify the countdown from a second SSH connection.
+Only the hold survives a disconnect. Check the actual command separately.
+Keep the Mac plugged in, as idle sleep is also blocked on battery during the
+hold. Stop it when work finishes. Expiry releases the hold and leaves the
+job idle until stopped or logged out. Nothing starts at login. The task
+leaves other apps' assertions and persistent power settings alone.
+
+For ongoing remote access with the lid open, check **Battery → Options →
+Prevent automatic sleeping on power adapter when the display is off**.
+An AC idle sleep value of zero means this is already configured. T3 can
+hold off idle sleep during work. Check availability between tasks too.
+
+**Lid closure is separate.** A MacBook can sleep when closed even on AC.
+Use power, an external display and external input devices for supported
+closed-display operation. If the Mac must run closed without a monitor,
+see the [optional Amphetamine setup](../macos-app-inventory.md#closed-lid-operation).
+Test with the user nearby. Disconnect Screen Sharing, wait beyond the
+idle timeout and verify a fresh SSH command and T3 task before leaving.
+
 ## Install the minimum
 
 Finish Command Line Tools in the macOS UI if `xcrun --version` fails.
@@ -59,7 +96,7 @@ directory, trust the config and inspect the plan. To defer the Homebrew and
 App Store inventory, run the following in the checkout.
 
 ```sh
-~/.local/bin/mise bootstrap --locked --skip packages
+~/.local/bin/mise run --skip-tools new-machine:bootstrap
 ~/.local/bin/mise run new-machine:preflight
 ~/.local/bin/mise run codex:status
 ~/.local/bin/mise run claude:status
@@ -142,9 +179,10 @@ outside Homebrew before applying casks. Cursor is excluded.
 
 ## Resume after a disconnect
 
-Test Tailscale, SSH and T3 separately. If all disappear, check power, lid,
-network and `pmset -g log`. A reachable host and a sleeping display can
-coexist. A sleeping Mac may be unreachable despite its saved pairing.
+Test Tailscale, SSH and T3 separately. If all disappear, check power, lid
+and network. After recovery, check `pmset -g log` for `Idle Sleep` versus
+`Clamshell Sleep`. A sleeping display is compatible with remote work.
+A sleeping Mac may be unreachable despite its saved pairing.
 
 Run `mise run new-machine:preflight` from the durable checkout and compare
 with a plain SSH command such as `command -v node && codex --version`.

@@ -5,6 +5,24 @@ Homebrew or the Mac App Store CLI. The applications below are intentional
 exceptions that must be installed or updated through their own distribution
 channel.
 
+## Closed-lid operation
+
+Use the [built-in idle sleep hold](plans/2026-12-21-new-macbook-agentic-setup.md#power-during-setup)
+for setup. For an unattended MacBook that must stay closed without an
+external monitor, [Amphetamine](https://apps.apple.com/app/id937984704)
+is an optional App Store install. Once Homebrew and App Store access
+are ready, skip installed components and apply only the missing ones.
+
+```sh
+mise bootstrap packages apply brew:mas
+mise bootstrap packages apply mas:937984704
+```
+
+Confirm closed-display mode on that Mac with the user present. The app
+can require a warning acknowledgement. Its AppleScript command to start a
+new session ends the existing one, including trigger sessions. Leave an
+active session alone. Keep display sleep and screen lock available.
+
 ## Browser extensions
 
 Install these in every browser, including new ones. Safari gets its

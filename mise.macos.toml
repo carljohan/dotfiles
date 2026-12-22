@@ -52,3 +52,22 @@
 "~/.zprofile" = { source = "dotfiles/macos/zprofile", mode = "symlink" }
 "~/.zshenv" = { source = "dotfiles/macos/zshenv", mode = "symlink" }
 "~/.zshrc" = { source = "dotfiles/macos/zshrc", mode = "symlink" }
+
+# Resolve the global config symlink so these tasks also work outside the checkout.
+[tasks.awake]
+description = "Check, start or stop a two-hour idle sleep hold on this Mac"
+usage = 'arg "[action]" default="status" { choices "start" "status" "stop" }'
+run = '''
+set -eu
+root=$(dirname "$(realpath "$MISE_TASK_FILE")")
+exec sh "$root/dotfiles/macos/awake" "${usage_action:-status}"
+'''
+
+[tasks."new-machine:bootstrap"]
+description = "Keep a new Mac awake for setup and bootstrap without optional packages"
+run = '''
+set -eu
+cd "$(dirname "$(realpath "$MISE_TASK_FILE")")"
+sh dotfiles/macos/awake start
+exec /usr/bin/caffeinate -i "$HOME/.local/bin/mise" bootstrap --locked --skip packages
+'''

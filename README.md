@@ -7,8 +7,15 @@ Canonical checkout: `~/code/github.com/carljohan/dotfiles`
 ## New machine
 
 For a lean Mac, start with [when the user needs to be present](docs/plans/2026-12-21-new-macbook-agentic-setup.md#when-the-user-needs-to-be-present).
-Use `--skip packages` on the first bootstrap. Leave App Store sign-in
-and optional apps for later.
+Connect power and leave the lid open. After cloning and trusting the
+checkout as below, use `~/.local/bin/mise run --skip-tools new-machine:bootstrap`
+for the first install. It skips optional packages and App Store sign-in,
+protects the install from idle sleep and starts a two-hour hold across SSH
+sessions. The Mac can still lock and turn off its screen.
+
+Use `mise run awake status`, `mise run awake start` or `mise run awake stop`
+to check, renew or release the hold. See [power during setup](docs/plans/2026-12-21-new-macbook-agentic-setup.md#power-during-setup)
+for the first SSH connection and closed-lid operation.
 
 For the full inventory, sign in to the App Store first and run the following.
 
@@ -27,8 +34,8 @@ After it finishes, resume at `git clone`.
 Check with `mise bootstrap status` and `mise doctor`, then open a fresh shell.
 
 Run `mise run new-machine:preflight` after each phase. It checks executable
-discovery, provider startup, the T3 service and AC idle sleep without asking
-for credentials.
+discovery, provider startup, the T3 service, power source, lid and sleep
+assertions without asking for credentials.
 
 Then install agent state from the private `carljohan/agent-kit` repository and follow its new-machine checklist in `docs/app-configuration.md`. It covers the one-time Codex system layer and shared Claude settings (`/etc/codex/config.toml` and a Claude managed-settings drop-in, or `codex-shared` and `--settings` without root), which gives sandboxed Codex tasks their `PATH`, Git identity, and approval defaults.
 

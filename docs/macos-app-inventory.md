@@ -18,10 +18,34 @@ mise bootstrap packages apply brew:mas
 mise bootstrap packages apply mas:937984704
 ```
 
-Confirm closed-display mode on that Mac with the user present. The app
-can require a warning acknowledgement. Its AppleScript command to start a
-new session ends the existing one, including trigger sessions. Leave an
-active session alone. Keep display sleep and screen lock available.
+### Power Protect on Apple silicon
+
+Amphetamine's ordinary idle sleep protection still allows lid sleep.
+Closed-Display Mode can fail when external power changes. [Power Protect
+for Amphetamine 5.x](https://x74353.github.io/Amphetamine-Power-Protect/)
+addresses that case. Use the [version guide](https://github.com/x74353/Amphetamine#powerprotect-for-amphetamine-6-)
+before choosing a package. The 5.x helper lets any local administrator
+toggle system sleep for **all power sources** without reauthenticating.
+Keep this an explicit choice for a stationary Mac.
+
+1. Verify the target user and Mac. Stage the official disk image in a
+   private temporary directory, verify it with `hdiutil verify` and mount
+   read-only. Check the package with `pkgutil --check-signature` and
+   `spctl --assess --type install`. Match the signing team to Amphetamine.
+2. Use Apple Installer in the target user's desktop session. Group the
+   administrator approval with the other setup prompts. For 5.x check
+   `pkgutil --pkg-info com.if.pkg.AmphetaminePowerProtect` and confirm
+   `~/Library/Application Scripts/com.if.Amphetamine/powerProtect.scpt`
+   reached the intended account.
+3. Keep a recovery path while changing sessions. Enable launch at login
+   and use a trigger for a connected power adapter. Allow display sleep
+   and screen lock. Clear **Allow system to sleep when display is closed**
+   for that trigger. The vendor recommends restarting an existing
+   closed-display session after installing the helper.
+4. With someone nearby, test a fresh SSH connection and T3 task with the
+   lid closed and Screen Sharing disconnected. Confirm sleep is restored
+   on battery before putting the Mac in a bag. A reboot can still require
+   local login before Amphetamine starts.
 
 ## Browser extensions
 

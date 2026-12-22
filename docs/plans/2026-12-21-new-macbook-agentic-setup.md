@@ -1,7 +1,8 @@
 # Set up a second Mac for agent work
 
-Start from a signed-in macOS desktop. The machine steps were tested on
-Apple silicon. The private agent-kit guide covers account access and signing.
+Use this checklist for the machine itself, starting at a signed-in macOS
+desktop. For the whole sequence, open `agent-kit/docs/new-mac.md` on the
+controller. The target can start without private Git access.
 
 ## When the user needs to be present
 
@@ -10,10 +11,10 @@ needs its own decision. Skip steps that already work.
 
 | When | User | Agent |
 | --- | --- | --- |
-| Initial access | Log in, connect power and Wi-Fi, keep the lid open. Approve Tailscale and choose who may connect. | Protect the first SSH session from idle sleep. Check power and Screen Sharing. Open the Command Line Tools installer if needed. |
+| Initial access | Log in, connect power and Wi-Fi, keep the lid open. Approve Tailscale, choose who may connect and complete Command Line Tools if needed. | Confirm the target and test SSH and Screen Sharing. Protect the first session from idle sleep. |
 | While the user is away | Nothing scheduled. | Run the lean bootstrap, stage verified installers and collect the remaining blockers. |
 | Planned return | Review system prompts and handle the remaining account and signing requests. | Open each window in turn, advance to authorization and check the result. |
-| Afterwards | Return only for a new decision or a physical problem. | Finish unattended work and verify it in a fresh agent session. |
+| Before leaving a stationary Mac | Stay for any planned power and restart tests, including local disk unlock. | Verify remote access again after login, with the temporary hold released and Screen Sharing disconnected. |
 
 If no agent can reach the desktop yet, the user starts the first connection
 locally. Test Screen Sharing from the controller before relying on it for
@@ -37,12 +38,13 @@ leave that step pending and continue independent work.
    Connect to Server and `vnc://<tailnet-name>`.
 3. Verify the target's SSH host key. Authorize the controller's **public**
    key on the target, scoped to the controller's tailnet address. Preserve
-   existing keys. Check the target from the controller before changing it.
+   existing keys. Compare the result below with the name, account and
+   hardware at the target. Resolve any host key mismatch before continuing.
 
 ```sh
 tailscale ping --c=1 --timeout=5s "${TARGET_HOST:?Set TARGET_HOST to the tailnet name}"
 ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=5 \
-  "${TARGET_USER:?Set TARGET_USER to the Mac username}@$TARGET_HOST" 'hostname; id -un; sw_vers; uname -m'
+  "${TARGET_USER:?Set TARGET_USER to the Mac username}@$TARGET_HOST" 'hostname; id -un; sw_vers; uname -m; sysctl -n hw.model'
 ```
 
 Use SSH over Tailscale for shell work. Cua Spaces can help with initial
@@ -50,6 +52,11 @@ access or an isolated desktop. A Cua relay warning means the relay can read
 the session even when mesh status shows a LAN route. Keep credentials,
 pairing data and private documents out of that path. No Cua or T3 cloud
 account is needed for SSH, Screen Sharing or T3 LAN pairing.
+
+Before the user leaves, start the hold below and verify `xcrun --version`
+on the target. An absent Command Line Tools install needs a desktop prompt.
+Address that now. Keep setup notes on the controller so the next session
+can resume even if the connection drops.
 
 ## Power during setup
 
@@ -105,7 +112,9 @@ If closed-lid operation is untested and nobody can open the lid, keep the
 connection open and arrange local recovery before testing.
 
 With someone nearby, verify the intended power source and closed-display
-session. Release only setup holds you started, disconnect Screen Sharing
+session. Lock the target with **Control–Command–Q** and confirm the lock
+screen. A driver can keep the display awake and delay automatic locking.
+Release only setup holds you started, disconnect Screen Sharing
 and leave the Mac idle past the display timeout. From another machine,
 start a fresh SSH command and a T3 task. Check the power log for sleep
 or a network wake during the test. A successful reconnect after waking
@@ -113,17 +122,10 @@ the Mac does not prove it stayed awake.
 
 ## Install the minimum
 
-Finish Command Line Tools in the macOS UI if `xcrun --version` fails.
-Follow the [README](../../README.md) to install mise, clone into the durable
-directory, trust the config and inspect the plan. To defer the Homebrew and
-App Store inventory, run the following in the checkout.
-
-```sh
-~/.local/bin/mise run --skip-tools new-machine:bootstrap
-~/.local/bin/mise run new-machine:preflight
-~/.local/bin/mise run codex:status
-~/.local/bin/mise run claude:status
-```
+Follow the [lean Mac commands](../../README.md#start-a-lean-mac) through
+the provider checks. The dry run uses the same package exclusions as the
+install. A full `mise bootstrap plan` can fetch metadata for optional apps
+even when the user has chosen to skip them.
 
 Inspect existing files before resolving a symlink conflict. A GUI installer
 can append PATH lines to a linked file and change the checkout. Check
@@ -131,14 +133,20 @@ can append PATH lines to a linked file and change the checkout. Check
 again, verify the managed PATH in a fresh login shell and over SSH before
 removing just the duplicate lines.
 
-Before interrupting the user, separate missing tools from missing consent.
-An agent can install tools, fix PATH, configure Ardia and retry a failed
-launch. Preflight reports command availability. It does not test sign-in.
+On a new SSH connection, compare the preflight with the actual shell.
+Run `node --version && pnpm --version && codex --version && claude --version`
+outside `mise exec`. A wrapper can exist while its runtime is missing from
+the SSH path. Fix that before investigating an account.
+
+The preflight is a report. Read missing commands and launch failures even
+when it exits successfully. A fresh lean install can still lack Homebrew,
+signing tools, the browser CLI and T3. Stage those separately. Verify
+account access and desktop permissions in the app that will use them.
 
 ## Prepare the administrator and account prompts
 
-Stage 1Password in `/Applications` and keep its signed CLI in a durable
-location. Links into a package manager's staging cache can break on cleanup.
+When needed, stage 1Password in `/Applications` and keep its signed CLI in
+a durable location. Links into a staging cache can break on cleanup.
 Use the Mac's native prompts for sign-in and CLI integration.
 
 On Apple silicon, get `Homebrew.pkg` from the [official Homebrew
@@ -157,6 +165,7 @@ just the tools for signing, search, Git's configured pager and shell checks
 from the dotfiles checkout.
 
 ```sh
+brew --prefix
 mise bootstrap packages apply brew:gnupg brew:pinentry-mac brew:ripgrep brew:git-delta brew:shellcheck
 mise run new-machine:preflight
 ```
@@ -298,7 +307,7 @@ enabled service, for example `nc -vz -G 3 '<hostname>.local' 22`. Wake for
 network access may only give a short maintenance wake. Do not rely on
 Tailscale alone to wake a sleeping Mac from another network.
 
-Run `mise run new-machine:preflight` from the durable checkout and compare
+Run `mise run --skip-tools new-machine:preflight` from the durable checkout and compare
 with a plain SSH command such as `command -v node && codex --version`.
 SSH commands use `.zshenv` for user tools, mise shims and Homebrew when
 installed. A host shell using `/bin/sh` skips the zsh files.

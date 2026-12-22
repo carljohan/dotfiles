@@ -63,13 +63,14 @@ Keep this an explicit choice for a stationary Mac.
 
 ## Browser extensions
 
-Install these in every browser, including new ones. Safari gets its
-versions from the App Store; other browsers get theirs from their extension
-stores.
+For a lean work Mac, set up 1Password in the work browser first. Verify
+the extension is enabled in the intended profile and test autofill with
+the user present. Leave personal extensions for personal profiles.
+Safari uses the App Store. Other browsers use their extension stores.
 
 - 1Password
 - Dark Reader
-- Notion Web Clipper
+- Notion Web Clipper (personal only)
 - uBlock Origin Lite
 
 ## Raycast extensions

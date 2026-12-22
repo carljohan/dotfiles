@@ -6,59 +6,70 @@ Canonical checkout: `~/code/github.com/carljohan/dotfiles`
 
 ## New machine
 
-For a lean Mac, start with [when the user needs to be present](docs/plans/2026-12-21-new-macbook-agentic-setup.md#when-the-user-needs-to-be-present).
-Connect power and leave the lid open. After cloning and trusting the
-checkout as below, use `~/.local/bin/mise run --skip-tools new-machine:bootstrap`
-for the first install. It skips optional packages and App Store sign-in,
-protects the install from idle sleep and starts a two-hour hold across SSH
-sessions. The Mac can still lock and turn off its screen.
+### Start a lean Mac
 
-Use `mise run awake status`, `mise run awake start` or `mise run awake stop`
-to check, renew or release the hold. See [power during setup](docs/plans/2026-12-21-new-macbook-agentic-setup.md#power-during-setup)
-for the first SSH connection and closed-lid operation.
+From a signed-in desktop, [establish access and protect the first SSH session](docs/plans/2026-12-21-new-macbook-agentic-setup.md#when-the-user-needs-to-be-present).
+Plug in, leave the lid open and keep screen lock enabled. Check
+`xcrun --version` while someone is there. If Command Line Tools are missing,
+run `xcode-select --install` and finish the system prompt before cloning.
 
-For the full inventory, sign in to the App Store first and run the following.
+Run on the **target Mac** as its usual user. Skip installed steps. If the
+checkout exists, verify its origin and local changes before using it.
+Review the checkout before trusting its mise configuration.
 
 ```sh
 curl -fsSL https://mise.run | sh
 git clone https://github.com/carljohan/dotfiles.git ~/code/github.com/carljohan/dotfiles
 cd ~/code/github.com/carljohan/dotfiles
 ~/.local/bin/mise trust
-~/.local/bin/mise bootstrap plan
-~/.local/bin/mise bootstrap --locked
+~/.local/bin/mise bootstrap --locked --skip packages --dry-run
 ```
 
-On a fresh Mac, `git clone` can trigger the Command Line Tools installer.
-After it finishes, resume at `git clone`.
-
-Check with `mise bootstrap status` and `mise doctor`, then open a fresh shell.
-
-Run `mise run new-machine:preflight` after each phase. It checks executable
-discovery, provider startup, the T3 service, local Tailscale state, the
-Serve HTTPS name, power source, lid and sleep assertions. For unattended
-Macs, [test recovery after login](docs/plans/2026-12-21-new-macbook-agentic-setup.md#verify-access-after-restart).
-
-Then install agent state from the private `carljohan/agent-kit` repository and follow its new-machine checklist in `docs/app-configuration.md`. It covers the one-time Codex system layer and shared Claude settings (`/etc/codex/config.toml` and a Claude managed-settings drop-in, or `codex-shared` and `--settings` without root), which gives sandboxed Codex tasks their `PATH`, Git identity, and approval defaults.
-
-The bootstrap task installs Claude Code through Anthropic's native `latest`
-channel, Codex into the pinned Node's global npm prefix, and on macOS
-cua-driver through its vendor installer, each only when missing. Claude owns its native updates; T3 Code can update the npm-owned Codex
-install directly without creating a second copy. Verify the selected owners
-with:
+Check the proposed links. If a file conflicts, inspect and preserve the
+existing settings before proceeding. Once the preview succeeds, run from
+the same checkout.
 
 ```sh
-mise run claude:status
+~/.local/bin/mise run --skip-tools new-machine:bootstrap
+~/.local/bin/mise run --skip-tools new-machine:preflight
+```
+
+This installs the locked runtimes and missing provider launchers, skips
+Homebrew and App Store packages, and holds off idle sleep during bootstrap.
+A separate [two-hour hold](docs/plans/2026-12-21-new-macbook-agentic-setup.md#power-during-setup)
+survives SSH disconnects. Check it from a new connection.
+
+```sh
+cd ~/code/github.com/carljohan/dotfiles
+mise run --skip-tools awake status
 mise run codex:status
+mise run claude:status
+```
+
+Continue with [the remaining installers and approvals](docs/plans/2026-12-21-new-macbook-agentic-setup.md#prepare-the-administrator-and-account-prompts).
+For agent setup, follow `docs/new-mac.md` in the private `carljohan/agent-kit`
+checkout on the controlling machine. For an unattended Mac, include
+[restart recovery](docs/plans/2026-12-21-new-macbook-agentic-setup.md#verify-access-after-restart).
+
+### Full inventory
+
+For a personal Mac with App Store access or a Linux machine, install mise,
+clone and trust the checkout as above. Review the full package list before
+applying it. The macOS inventory includes personal applications.
+
+```sh
+~/.local/bin/mise bootstrap plan
+~/.local/bin/mise bootstrap --locked
+~/.local/bin/mise bootstrap status
+~/.local/bin/mise doctor
 ```
 
 ## Existing machine
 
-```sh
-git pull --ff-only
-mise trust
-mise bootstrap plan
-mise bootstrap --locked
-```
+Check `git status --short` before `git pull --ff-only`. Review changes to
+the configuration before running `mise trust`. For a lean Mac use
+`mise bootstrap --locked --skip packages`. For the full inventory use the
+[full sequence](#full-inventory). Open a fresh shell and verify the launchers.
 
 ## Bump tool versions
 

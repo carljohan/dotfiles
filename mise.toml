@@ -78,7 +78,7 @@ else
   printf 'command-line-tools: not-applicable\n'
 fi
 
-for command_name in git gh mise node pnpm claude codex codex-code-mode-host t3 tailscale cua-driver ardia op gpg brew; do
+for command_name in git gh mise node pnpm claude codex codex-code-mode-host t3 tailscale cua-driver ardia op brew gpg pinentry-mac rg delta shellcheck; do
   if command -v "$command_name" >/dev/null 2>&1; then
     printf 'command %-20s found\n' "$command_name"
   else
@@ -96,6 +96,11 @@ for tool in node pnpm claude codex; do
 done
 
 if [ "$(uname -s)" = Darwin ]; then
+  if ! command -v ardia >/dev/null 2>&1 &&
+      { [ -x /Applications/Ardia.app/Contents/MacOS/Ardia ] ||
+        [ -x "$HOME/Applications/Ardia.app/Contents/MacOS/Ardia" ]; }; then
+    printf 'Ardia app installed. Check Settings > Plugins > Command Line and PATH.\n'
+  fi
   if launchctl print "gui/$(id -u)/com.t3tools.t3code.service" 2>/dev/null |
       grep -q 'state = running'; then
     printf 'T3 background service: running\n'

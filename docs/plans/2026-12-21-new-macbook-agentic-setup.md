@@ -47,10 +47,35 @@ App Store inventory, run the following in the checkout.
 
 Inspect existing files before resolving a symlink conflict. A GUI installer
 can append PATH lines to a linked file and change the checkout. Check
-`git status --short` before updating. For the full app list, review
-`mise bootstrap plan` and rerun `mise bootstrap --locked` in a real
-terminal with the operator available for administrator and App Store prompts.
-Cursor is excluded.
+`git status --short` before updating.
+
+## Add development tools in one administrator session
+
+On Apple silicon, get `Homebrew.pkg` from the [official Homebrew
+release](https://github.com/Homebrew/brew/releases/latest). Match the
+published SHA-256 and check the package with `pkgutil --check-signature`
+and `spctl --assess --type install`. The user can open it in Finder over
+Screen Sharing and approve the installer in macOS. Open a fresh shell as
+the same user. Install just the tools for signing, search, Git's configured
+pager and shell checks from the dotfiles checkout.
+
+```sh
+mise bootstrap packages apply brew:gnupg brew:pinentry-mac brew:ripgrep brew:git-delta brew:shellcheck
+mise run new-machine:preflight
+```
+
+Restore the signing key separately using the private checklist. Confirm
+a signed commit in a temporary repository before relying on remote commits.
+
+If Ardia is absent, use `mise bootstrap packages apply brew-cask:ardia`.
+The signed app from the same upstream release can also be installed before
+Homebrew. Open Ardia and enable Settings → Plugins → Command Line. Verify
+with `ardia tabs` locally. Keep browser sign-ins on the device.
+
+For the full app list, review `mise bootstrap plan` and rerun
+`mise bootstrap --locked` in a real terminal with the operator available
+for administrator and App Store prompts. Check for apps already installed
+outside Homebrew before applying casks. Cursor is excluded.
 
 Install 1Password in `/Applications`, enable CLI integration and approve
 privacy prompts on the Mac. Keep the signed CLI in a durable location.
@@ -64,6 +89,9 @@ repeating a login. A non-interactive SSH session can lack Keychain access.
 - Install T3 Code, enable the background service and use Tailscale Serve
   for the host's loopback listener. Verify the URL is tailnet-only. Keep
   public forwarding off. A user-local app in `~/Applications` works.
+- Check `t3 --version` in the shell that will run tasks. If only
+  `~/.t3/bin/t3` works and the destination is unused, expose that launcher
+  with `ln -s "$HOME/.t3/bin/t3" "$HOME/.local/bin/t3"`.
 - Pair over the Tailscale URL in Sharing & access. Agent links are
   directional. Pair the reverse direction if the second Mac should manage
   the first. Check `t3 environment list` and renewal dates on both machines.
@@ -84,7 +112,8 @@ coexist. A sleeping Mac may be unreachable despite its saved pairing.
 
 Run `mise run new-machine:preflight` from the durable checkout and compare
 with a plain SSH command such as `command -v node && codex --version`.
-SSH commands use `.zshenv`. A host shell using `/bin/sh` skips the zsh files.
+SSH commands use `.zshenv` for user tools, mise shims and Homebrew when
+installed. A host shell using `/bin/sh` skips the zsh files.
 Use an explicit PATH or `mise exec` there. A launcher on disk alone failed
 to start when Node was missing from PATH.
 

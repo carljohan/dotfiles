@@ -143,6 +143,15 @@ when it exits successfully. A fresh lean install can still lack Homebrew,
 signing tools, the browser CLI and T3. Stage those separately. Verify
 account access and desktop permissions in the app that will use them.
 
+Use `mise run --skip-tools new-machine:preflight --json` for automation.
+Version 1 reports the platform and command states. `found` checks PATH,
+`ok` means the version command ran, and `failed` means it did not.
+`off_path` identifies an existing executable in a usual install directory.
+Check the shell before reinstalling anything marked `missing`.
+The Mac section also reports the console lock, power, T3 job and local
+Tailscale state. A missing lock flag means unknown. The JSON mode needs
+Python 3 and omits hostnames, usernames, command output and addresses.
+
 ## Prepare the administrator and account prompts
 
 When needed, stage 1Password in `/Applications` and keep its signed CLI in

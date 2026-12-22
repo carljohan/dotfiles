@@ -62,59 +62,21 @@ mise run claude:status
 
 [tasks."new-machine:preflight"]
 description = "Print a secret-free readiness report before or during a Mac setup"
+usage = 'flag "--json" help="Print structured observations for a setup report"'
 run = '''
 set -eu
-
-printf 'machine: %s (%s/%s)\n' "$(hostname)" "$(uname -s)" "$(uname -m)"
-printf 'user: %s\n' "$(id -un)"
-
-if [ "$(uname -s)" = Darwin ]; then
-  if xcrun --version >/dev/null 2>&1; then
-    printf 'command-line-tools: ready\n'
-  else
-    printf 'command-line-tools: attention\n'
-  fi
-else
-  printf 'command-line-tools: not-applicable\n'
+root=$(dirname "$(realpath "$MISE_TASK_FILE")")
+if [ "${usage_json:-false}" = true ]; then set -- --json; else set --; fi
+if command -v python3 >/dev/null 2>&1 && { [ "$(uname -s)" != Darwin ] || xcrun --find python3 >/dev/null 2>&1; }; then
+  exec python3 -IB "$root/dotfiles/common/preflight.py" "$@"
 fi
-
-for command_name in git gh mise node pnpm claude codex codex-code-mode-host t3 tailscale cua-driver ardia op brew gpg pinentry-mac rg delta shellcheck; do
-  if command -v "$command_name" >/dev/null 2>&1; then
-    printf 'command %-20s found\n' "$command_name"
-  else
-    printf 'command %-20s missing\n' "$command_name"
-  fi
-done
-
-# An installed wrapper can still fail when an SSH shell cannot find Node.
-for tool in node pnpm claude codex; do
-  if "$tool" --version >/dev/null 2>&1; then
-    printf 'launch %-21s ok\n' "$tool"
-  else
-    printf 'launch %-21s failed (check PATH and bootstrap)\n' "$tool"
-  fi
-done
-
-if [ "$(uname -s)" = Darwin ]; then
-  if ! command -v ardia >/dev/null 2>&1 &&
-      { [ -x /Applications/Ardia.app/Contents/MacOS/Ardia ] ||
-        [ -x "$HOME/Applications/Ardia.app/Contents/MacOS/Ardia" ]; }; then
-    printf 'Ardia app installed. Check Settings > Plugins > Command Line and PATH.\n'
-  fi
-  if launchctl print "gui/$(id -u)/com.t3tools.t3code.service" 2>/dev/null |
-      grep -q 'state = running'; then
-    printf 'T3 background service: running\n'
-  else
-    printf 'T3 background service: not confirmed\n'
-  fi
-  root=$(dirname "$(realpath "$MISE_TASK_FILE")")
-  if command -v tailscale >/dev/null 2>&1 && xcrun --find python3 >/dev/null 2>&1; then
-    /usr/bin/python3 -I "$root/dotfiles/macos/tailnet.py" || :
-  fi
-  sh "$root/dotfiles/macos/awake" status
+# A fresh Mac can have only the python3 installer stub. Avoid opening it.
+if [ "$#" -gt 0 ]; then
+  printf '%s\n' '{"version":1,"error":"python_unavailable"}'
+  exit 1
 fi
-
-printf '\nAccount access and desktop permissions require separate checks.\n'
+printf 'Python unavailable. Check Command Line Tools and the lean bootstrap.\n'
+if [ "$(uname -s)" = Darwin ]; then sh "$root/dotfiles/macos/awake" status; fi
 '''
 
 [tasks."claude:status"]

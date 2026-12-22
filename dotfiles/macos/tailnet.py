@@ -13,6 +13,31 @@ def query(cli, *args):
     return json.loads(output)
 
 
+def observe(cli, status):
+    if status["BackendState"] != "Running":
+        return "login" if status["BackendState"] == "NeedsLogin" else "stopped"
+    serve = query(cli, "serve", "status") or {}
+    if not (serve.get("TCP") or {}).get("443", {}).get("HTTPS"):
+        return "no_https"
+    host = status["Self"]["DNSName"].rstrip(".")
+    return "matched" if host + ":443" in (serve.get("Web") or {}) else "mismatch"
+
+
+def messages(state):
+    if state in ("login", "stopped"):
+        return ["Tailscale: not running. Check the connection on this Mac."]
+    if state == "unknown":
+        return ["Tailscale: could not verify local status."]
+    lines = ["Tailscale: running locally. Verify access from a second device."]
+    if state == "mismatch":
+        lines.append("Tailscale Serve: check the HTTPS name against MagicDNS and saved T3 links.")
+    elif state == "matched":
+        lines.append("Tailscale Serve: HTTPS name matches MagicDNS.")
+    else:
+        lines.append("Tailscale Serve: no HTTPS listener on port 443.")
+    return lines
+
+
 def check(cli, login=False):
     status = query(cli, "status", "--peers=false")
     state = status["BackendState"]
@@ -37,18 +62,9 @@ def check(cli, login=False):
         )
         return query(cli, "status", "--peers=false")["BackendState"] == "Running"
 
-    if state != "Running":
-        print("Tailscale: not running. Check the connection on this Mac.")
-        return False
-    print("Tailscale: running locally. Verify access from a second device.")
-    serve = query(cli, "serve", "status") or {}
-    if (serve.get("TCP") or {}).get("443", {}).get("HTTPS"):
-        host = status["Self"]["DNSName"].rstrip(".")
-        if host + ":443" not in (serve.get("Web") or {}):
-            print("Tailscale Serve: check the HTTPS name against MagicDNS and saved T3 links.")
-            return False
-        print("Tailscale Serve: HTTPS name matches MagicDNS.")
-    return True
+    state = observe(cli, status)
+    print(*messages(state), sep="\n")
+    return state in ("matched", "no_https")
 
 
 if __name__ == "__main__":

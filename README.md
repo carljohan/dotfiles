@@ -46,6 +46,11 @@ mise run codex:status
 mise run claude:status
 ```
 
+For scripts, use `mise run --skip-tools new-machine:preflight --json`.
+This prints versioned [machine observations](docs/plans/2026-12-21-new-macbook-agentic-setup.md#install-the-minimum)
+without account output. After agent-kit is installed, use
+`agent doctor --setup` from the target shell for a combined report.
+
 Continue with [the remaining installers and approvals](docs/plans/2026-12-21-new-macbook-agentic-setup.md#prepare-the-administrator-and-account-prompts).
 For agent setup, follow `docs/new-mac.md` in the private `carljohan/agent-kit`
 checkout on the controlling machine. For an unattended Mac, include

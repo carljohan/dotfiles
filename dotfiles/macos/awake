@@ -4,6 +4,8 @@ set -eu
 PATH=/usr/bin:/bin:/usr/sbin:/sbin
 
 action=${1:-status}
+facts=0
+if [ "$action" = status ] && [ "${2:-}" = --facts ]; then facts=1; fi
 domain="gui/$(id -u)"
 service="$domain/com.carljohan.dotfiles.setup-awake"
 plist="$(dirname "$(realpath "$0")")/setup-awake.plist"
@@ -35,19 +37,22 @@ case "$action" in
   *) echo "Usage: awake [start|status|stop]" >&2; exit 2 ;;
 esac
 
-pmset -g ps | head -1
-pmset -g custom | awk '
-  /^AC Power:/ {ac=1; next}
-  /^[^ ]/ {ac=0}
-  ac && $1 == "sleep" {print "AC idle sleep (minutes, 0 disables):", $2}'
+power=$(pmset -g ps | head -1)
 lid=$(ioreg -r -k AppleClamshellState -d 1 | awk '/"AppleClamshellState"/ {print $NF; exit}')
-case "$lid" in
-  Yes) echo "Lid closed. An idle sleep hold cannot guarantee reachability." ;;
-  No) echo "Lid open." ;;
-esac
 sleep_disabled=$(pmset -g | awk '$1 == "SleepDisabled" {print $2; exit}')
-if [ "$sleep_disabled" = 1 ]; then
-  echo "System sleep disabled. Verify sleep is restored before transport."
+if [ "$facts" = 0 ]; then
+  printf '%s\n' "$power"
+  pmset -g custom | awk '
+    /^AC Power:/ {ac=1; next}
+    /^[^ ]/ {ac=0}
+    ac && $1 == "sleep" {print "AC idle sleep (minutes, 0 disables):", $2}'
+  case "$lid" in
+    Yes) echo "Lid closed. An idle sleep hold cannot guarantee reachability." ;;
+    No) echo "Lid open." ;;
+  esac
+  if [ "$sleep_disabled" = 1 ]; then
+    echo "System sleep disabled. Verify sleep is restored before transport."
+  fi
 fi
 
 # launchd returns before caffeinate necessarily acquires its assertion.
@@ -61,11 +66,11 @@ while :; do
     ours && $1 == "Timeout" {state = state " (" $5 "s remaining)"; exit}
     END {print state}')
   if [ -n "$hold" ]; then
-    echo "Setup idle sleep hold: $hold"
+    if [ "$facts" = 0 ]; then echo "Setup idle sleep hold: $hold"; fi
     break
   fi
   if [ "$action" != start ]; then
-    echo "Setup idle sleep hold: inactive"
+    if [ "$facts" = 0 ]; then echo "Setup idle sleep hold: inactive"; fi
     break
   fi
   if [ "$attempt" -ge 10 ]; then
@@ -75,17 +80,27 @@ while :; do
   sleep 0.2
   attempt=$((attempt + 1))
 done
-printf '%s\n' "$assertions" | awk -v lid="$lid" -v disabled="$sleep_disabled" '
+printf '%s\n' "$assertions" | awk -v lid="$lid" -v disabled="$sleep_disabled" \
+  -v facts="$facts" -v power="$power" -v hold="$hold" '
   $1 == "pid" && $2 ~ /\(Amphetamine\):$/ && /Amphetamine \(Trigger - System\)/ {
     trigger = 1
   }
   $1 == "pid" && $2 ~ /\(screensharingd\):$/ && $5 == "PreventSystemSleep" {
     sharing = 1
   }
-  $1 ~ /^(PreventUserIdleSystemSleep|PreventSystemSleep|PreventUserIdleDisplaySleep)$/ {
+  !facts && $1 ~ /^(PreventUserIdleSystemSleep|PreventSystemSleep|PreventUserIdleDisplaySleep)$/ {
     print "System-wide", $1, $2
   }
   END {
+    if (facts) {
+      print "power", (power ~ /AC Power/ ? "ac" : power ~ /Battery Power/ ? "battery" : "unknown")
+      print "lid", (lid == "Yes" ? "closed" : lid == "No" ? "open" : "unknown")
+      print "sleep_disabled", (disabled == "1" ? "yes" : disabled == "0" ? "no" : "unknown")
+      print "trigger", (trigger ? "yes" : "no")
+      print "screen_sharing", (sharing ? "yes" : "no")
+      print "setup_hold", (hold != "" ? "yes" : "no")
+      exit
+    }
     if (trigger && lid != "" && disabled != 1)
       print "Amphetamine trigger active without confirmed Power Protect. Keep the lid open until you verify SleepDisabled 1."
     if (sharing && lid == "Yes")

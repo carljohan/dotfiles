@@ -55,6 +55,11 @@ Keep this an explicit choice for a stationary Mac.
    arrange local FileVault unlock. Keep the lid open and the charger
    connected. Verify a new boot time, then check Tailscale, SSH, T3,
    tunnels and the AC trigger before launching any of them by hand.
+   Run `mise run --skip-tools awake status` after login. An active
+   Amphetamine trigger can coexist with `SleepDisabled 0`. Keep the lid
+   open in that case. Unplug for ten seconds, reconnect and check for
+   both the trigger and `SleepDisabled 1` in `pmset -g` before testing
+   lid closure. If protection still fails, leave the lid open on AC.
 
 ## Browser extensions
 

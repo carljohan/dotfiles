@@ -45,10 +45,10 @@ case "$lid" in
   Yes) echo "Lid closed. An idle sleep hold cannot guarantee reachability." ;;
   No) echo "Lid open." ;;
 esac
-pmset -g | awk '
-  $1 == "SleepDisabled" && $2 == 1 {
-    print "System sleep disabled. Verify sleep is restored before transport."
-  }'
+sleep_disabled=$(pmset -g | awk '$1 == "SleepDisabled" {print $2; exit}')
+if [ "$sleep_disabled" = 1 ]; then
+  echo "System sleep disabled. Verify sleep is restored before transport."
+fi
 
 # launchd returns before caffeinate necessarily acquires its assertion.
 attempt=0
@@ -75,7 +75,10 @@ while :; do
   sleep 0.2
   attempt=$((attempt + 1))
 done
-printf '%s\n' "$assertions" | awk -v lid="$lid" '
+printf '%s\n' "$assertions" | awk -v lid="$lid" -v disabled="$sleep_disabled" '
+  $1 == "pid" && $2 ~ /\(Amphetamine\):$/ && /Amphetamine \(Trigger - System\)/ {
+    trigger = 1
+  }
   $1 == "pid" && $2 ~ /\(screensharingd\):$/ && $5 == "PreventSystemSleep" {
     sharing = 1
   }
@@ -83,6 +86,8 @@ printf '%s\n' "$assertions" | awk -v lid="$lid" '
     print "System-wide", $1, $2
   }
   END {
+    if (trigger && lid != "" && disabled != 1)
+      print "Amphetamine trigger active without confirmed Power Protect. Keep the lid open until you verify SleepDisabled 1."
     if (sharing && lid == "Yes")
       print "Screen Sharing is holding the Mac awake. Disconnecting may put it to sleep. Arrange local recovery before testing."
   }'

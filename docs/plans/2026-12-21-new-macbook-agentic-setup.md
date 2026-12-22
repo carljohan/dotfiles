@@ -250,7 +250,10 @@ to finish when the agent needs installed tools on its first turn.
 Arrange for someone to unlock FileVault on site. Save work and finish
 active tasks first. Leave power connected and the lid open. After login,
 check a fresh SSH command, T3 project listing, Screen Sharing and the AC
-trigger from the controller before starting anything manually.
+trigger from the controller before starting anything manually. If using
+[Power Protect](../macos-app-inventory.md#power-protect-on-apple-silicon),
+check the system sleep setting again after login. The trigger alone can
+give a false positive.
 
 If SSH works but T3 reports a certificate error, run the preflight on
 the target. Compare the MagicDNS name in `tailscale status` with

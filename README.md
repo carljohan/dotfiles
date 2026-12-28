@@ -37,6 +37,15 @@ mise bootstrap --locked
 mise bootstrap status
 ```
 
+On a human macOS workstation, load the optional desktop applications through
+the `human` environment. It adds to the macOS baseline and does not include
+Google Chrome.
+
+```sh
+mise -E human bootstrap --dry-run
+mise -E human bootstrap
+```
+
 ## Verify and troubleshoot
 
 The setup report is read-only and safe to use from scripts.

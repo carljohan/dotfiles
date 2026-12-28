@@ -1,0 +1,16 @@
+# Human workstation applications. Load with `mise -E human`.
+[bootstrap.packages]
+"brew-cask:1password" = "latest"
+"brew-cask:betterdisplay" = "latest"
+"brew-cask:chatgpt" = "latest"
+"brew-cask:claude" = "latest"
+"brew-cask:cleanshot" = "latest"
+"brew-cask:mullvad-vpn" = "latest"
+"brew-cask:notion" = "latest"
+"brew-cask:notion-calendar" = "latest"
+"brew-cask:raycast" = "latest"
+"brew-cask:slack" = "latest"
+"brew-cask:spotify" = "latest"
+"brew-cask:tailscale-app" = "latest"
+"brew-cask:vlc" = "latest"
+"brew-cask:wispr-flow" = "latest"

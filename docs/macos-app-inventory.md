@@ -1,9 +1,9 @@
 # macOS application ownership
 
-`mise.macos.toml` is the source of truth for applications installed through
-Homebrew or the Mac App Store CLI. The applications below are intentional
-exceptions that must be installed or updated through their own distribution
-channel.
+`mise.macos.toml` and `mise.human.toml` are the source of truth for
+applications installed through Homebrew or the Mac App Store CLI. The human
+profile is loaded with `mise -E human` and adds desktop applications to the
+macOS baseline.
 
 ## Closed-lid operation
 

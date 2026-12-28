@@ -138,4 +138,5 @@ fi
 "~/.config/starship.toml" = { source = "dotfiles/common/starship.toml", mode = "symlink" }
 "~/.config/mise/config.toml" = { source = "mise.toml", mode = "symlink" }
 "~/.config/mise/config.macos.toml" = { source = "mise.macos.toml", mode = "symlink" }
+"~/.config/mise/config.human.toml" = { source = "mise.human.toml", mode = "symlink" }
 "~/.config/mise/config.linux.toml" = { source = "mise.linux.toml", mode = "symlink" }

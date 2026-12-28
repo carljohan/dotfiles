@@ -47,12 +47,17 @@ Keep this an explicit choice for a stationary Mac.
    Amphetamine trigger should release and `pmset -g` should stop showing
    `SleepDisabled 1`. On AC, verify both return. Other apps can still
    prevent sleep. Check before putting the Mac in a bag.
-5. Test a fresh SSH connection, T3 and Screen Sharing from a second
+5. To lock on lid closure, in Amphetamine → Settings → System Control
+   select **Lock screen immediately after display is closed**. This applies
+   to active closed-display sessions. Amphetamine needs Accessibility,
+   which grants broader control of the Mac. If approved in System Settings
+   → Privacy & Security → Accessibility, return and check the box again.
+   Verify the lock with the [lid test](plans/2026-12-21-new-macbook-agentic-setup.md#power-during-setup)
+   before relying on it. Otherwise lock manually with **Control–Command–Q**.
+6. Test a fresh SSH connection, T3 and Screen Sharing from a second
    network, such as a phone hotspot on the controller. Check the actual
-   services even when Tailscale ping succeeds. Follow the
-   [closed-lid test](plans/2026-12-21-new-macbook-agentic-setup.md#power-during-setup)
-   with someone nearby.
-6. To test restart recovery, first finish active tasks, save work and
+   services even when Tailscale ping succeeds.
+7. To test restart recovery, first finish active tasks, save work and
    arrange local FileVault unlock. Keep the lid open and the charger
    connected. Verify a new boot time, then check Tailscale, SSH, T3,
    tunnels and the AC trigger before launching any of them by hand.
@@ -64,8 +69,8 @@ Keep this an explicit choice for a stationary Mac.
 
 To undo, open the lid, disable the AC trigger and end its session.
 Verify system sleep is restored before transport. Disable launch at
-login if no other triggers need it. Follow the vendor's removal guide
-if you also want to remove the helper.
+login and revoke Amphetamine's Accessibility access if unused. Follow the
+vendor's removal guide if you also want to remove the helper.
 
 ## Browser extensions
 

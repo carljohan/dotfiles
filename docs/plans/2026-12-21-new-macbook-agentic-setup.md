@@ -112,10 +112,14 @@ If closed-lid operation is untested and nobody can open the lid, keep the
 connection open and arrange local recovery before testing.
 
 With someone nearby, verify the intended power source and closed-display
-session. Lock the target with **Control–Command–Q** and confirm the lock
-screen. A driver can keep the display awake and delay automatic locking.
-Release only setup holds you started, disconnect Screen Sharing
-and leave the Mac idle past the display timeout. From another machine,
+session. Release only setup holds you started and disconnect Screen Sharing.
+To test Amphetamine's lock on closure, close the lid from an unlocked desktop.
+From a second machine, run `mise run --skip-tools new-machine:preflight`
+on the target and confirm `Console lock: locked` while the lid is closed.
+If the lock is unknown or fails, reopen the lid and use **Control–Command–Q**
+before leaving. A driver can keep the display awake and delay idle locking.
+
+Leave the Mac idle past the display timeout. From another machine,
 start a fresh SSH command and a T3 task. Check the power log for sleep
 or a network wake during the test. A successful reconnect after waking
 the Mac does not prove it stayed awake.

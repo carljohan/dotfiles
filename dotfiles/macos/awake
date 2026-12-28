@@ -4,6 +4,9 @@ set -eu
 PATH=/usr/bin:/bin:/usr/sbin:/sbin
 
 action=${1:-status}
+if [ "$action" = setup ]; then
+  exec sh "$(dirname "$0")/setup-closed-lid"
+fi
 facts=0
 if [ "$action" = status ] && [ "${2:-}" = --facts ]; then facts=1; fi
 domain="gui/$(id -u)"
@@ -34,7 +37,7 @@ case "$action" in
     fi
     ;;
   status) ;;
-  *) echo "Usage: awake [start|status|stop]" >&2; exit 2 ;;
+  *) echo "Usage: awake [start|status|stop|setup]" >&2; exit 2 ;;
 esac
 
 power=$(pmset -g ps | head -1)
@@ -101,8 +104,14 @@ printf '%s\n' "$assertions" | awk -v lid="$lid" -v disabled="$sleep_disabled" \
       print "setup_hold", (hold != "" ? "yes" : "no")
       exit
     }
-    if (trigger && lid != "" && disabled != 1)
+    if (power ~ /Battery Power/ && disabled == 1)
+      print "Warning: system sleep is disabled on battery. Restore sleep before transport."
+    else if (trigger && disabled == 1 && power ~ /AC Power/)
+      print "Amphetamine trigger active on AC. SleepDisabled 1. Test closed-lid access separately."
+    else if (trigger && lid != "" && disabled != 1)
       print "Amphetamine trigger active without confirmed Power Protect. Keep the lid open until you verify SleepDisabled 1."
+    else if (lid != "" && !trigger)
+      print "No active Amphetamine system trigger."
     if (sharing && lid == "Yes")
       print "Screen Sharing is holding the Mac awake. Disconnecting may put it to sleep. Arrange local recovery before testing."
   }'

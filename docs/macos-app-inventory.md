@@ -7,16 +7,20 @@ macOS baseline.
 
 ## Closed-lid operation
 
-Use the [built-in idle sleep hold](plans/2026-12-21-new-macbook-agentic-setup.md#power-during-setup)
-for setup. For an unattended MacBook that must stay closed without an
-external monitor, [Amphetamine](https://apps.apple.com/app/id937984704)
-is an optional App Store install. Once Homebrew and App Store access
-are ready, skip installed components and apply only the missing ones.
+For unattended use on AC without an external display, run this as
+the signed-in administrator, without `sudo`. Keep the lid open on a hard,
+ventilated surface. The [temporary idle hold](plans/2026-12-21-new-macbook-agentic-setup.md#power-during-setup)
+alone cannot prevent lid sleep.
 
 ```sh
-mise bootstrap packages apply brew:mas
-mise bootstrap packages apply mas:937984704
+mise run --skip-tools awake setup
+mise run --skip-tools awake status
 ```
+
+If the App Store opens, install [Amphetamine](https://apps.apple.com/app/id937984704)
+and rerun setup. The task opens the app and stages the verified helper
+when needed. Finish the native prompts and configure the rule below.
+Ordinary bootstrap leaves sleep settings unchanged.
 
 ### Power Protect on Apple silicon
 
@@ -28,20 +32,17 @@ before choosing a package. The 5.x helper lets any local administrator
 toggle system sleep for **all power sources** without reauthenticating.
 Keep this an explicit choice for a stationary Mac.
 
-1. Verify the target user and Mac. Stage the official disk image in a
-   private temporary directory, verify it with `hdiutil verify` and mount
-   read-only. Check the package with `pkgutil --check-signature` and
-   `spctl --assess --type install`. Match the signing team to Amphetamine.
-2. Use Apple Installer in the target user's desktop session. Group the
-   administrator approval with the other setup prompts. For 5.x check
-   `pkgutil --pkg-info com.if.pkg.AmphetaminePowerProtect` and confirm
-   `~/Library/Application Scripts/com.if.Amphetamine/powerProtect.scpt`
-   reached the intended account.
-3. Keep a recovery path while changing sessions. Enable launch at login
-   and use a trigger for a connected power adapter. Allow display sleep
-   and screen lock. Clear **Allow system to sleep when display is closed**
-   for that trigger. The vendor recommends restarting an existing
-   closed-display session after installing the helper.
+1. For Amphetamine 5.3.2, setup checks the disk image digest, installer
+   signature and Gatekeeper assessment. Approve Power Protect in Apple
+   Installer, then close Installer. Setup checks the 1.0 receipt and the
+   current user's script digest. Review new versions before changing the pin.
+2. In Amphetamine Settings, enable **Launch Amphetamine at login**.
+   Leave automatic sessions at launch and wake off. Enable **Triggers**.
+   Bluetooth access is optional for an AC rule.
+3. Add or edit a trigger with only the connected power adapter criterion. Allow
+   display sleep and the screen saver. Clear **Allow system to sleep when
+   display is closed** for that trigger. Restart an existing closed-display
+   session after installing the helper.
 4. With the lid open, unplug and reconnect power. On battery, the
    Amphetamine trigger should release and `pmset -g` should stop showing
    `SleepDisabled 1`. On AC, verify both return. Other apps can still
@@ -60,6 +61,11 @@ Keep this an explicit choice for a stationary Mac.
    open in that case. Unplug for ten seconds, reconnect and check for
    both the trigger and `SleepDisabled 1` in `pmset -g` before testing
    lid closure. If protection still fails, leave the lid open on AC.
+
+To undo, open the lid, disable the AC trigger and end its session.
+Verify system sleep is restored before transport. Disable launch at
+login if no other triggers need it. Follow the vendor's removal guide
+if you also want to remove the helper.
 
 ## Browser extensions
 

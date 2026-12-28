@@ -1,0 +1,66 @@
+#!/bin/sh
+# Guided setup in the logged-in user's desktop session. Never change pmset directly.
+set -eu
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+
+if [ "$(id -u)" != "$(stat -f %u /dev/console)" ] || [ "$(id -u)" = 0 ] ||
+   ! pmset -g ps | grep -q InternalBattery || ! id -Gn | tr ' ' '\n' | grep -qx admin; then
+  echo "Run as the signed-in MacBook user with local administrator rights." >&2
+  exit 1
+fi
+
+app=/Applications/Amphetamine.app
+if [ ! -d "$app" ]; then
+  echo "Install Amphetamine in the App Store, then rerun awake setup."
+  open 'macappstore://apps.apple.com/app/id937984704'
+  exit 1
+fi
+codesign --verify --strict -R='identifier "com.if.Amphetamine" and anchor apple generic' "$app"
+codesign -dv "$app" 2>&1 | grep -qx 'TeamIdentifier=U5SR49N3PT'
+
+if [ "$(sysctl -n hw.optional.arm64)" = 1 ]; then
+  version=$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")
+  if [ "$version" != 5.3.2 ]; then
+    echo "Review the helper for Amphetamine $version in docs/macos-app-inventory.md." >&2
+    exit 1
+  fi
+  script="$HOME/Library/Application Scripts/com.if.Amphetamine/powerProtect.scpt"
+  receipt=com.if.pkg.AmphetaminePowerProtect
+  helper_installed() {
+    pkgutil --pkg-info "$receipt" 2>/dev/null | grep -qx 'version: 1.0' &&
+      [ -f "$script" ] && [ ! -L "$script" ] &&
+      shasum -a 256 < "$script" | grep -q '^c616365813186116ddc73be8294a446f818464c13b2570525a15fd2162458300 '
+  }
+  if ! helper_installed; then
+    if [ -e "$script" ] || [ -L "$script" ]; then
+      echo "Unexpected Power Protect installation. Review it before continuing." >&2
+      exit 1
+    fi
+    # First launch creates the user's Application Scripts directory.
+    open -g "$app"
+    echo "Power Protect lets local admins toggle sleep on all power sources without a password."
+    echo "Approve in Installer if intended, then close Installer to continue."
+    dir=$(mktemp -d)
+    trap 'rm -f "$dir/helper.dmg"; rmdir "$dir"' EXIT
+    curl -fsSL --proto '=https' --proto-redir '=https' \
+      'https://raw.githubusercontent.com/x74353/Amphetamine-Power-Protect/895cfd55042cef4ccbe15741d022456ddd9bb2e3/DMG/Power%20Protect%20for%20Amphetamine.dmg' \
+      -o "$dir/helper.dmg"
+    (cd "$dir" && echo 'f5627906d61f141c73743ca37c4588fc79fcf2a163ef5f8f562fb7e0e85eb2ca  helper.dmg' | shasum -a 256 -c -)
+    hdiutil verify "$dir/helper.dmg" >/dev/null
+    hdiutil attach -nobrowse -readonly -mountpoint "$dir/image" "$dir/helper.dmg" >/dev/null
+    trap 'hdiutil detach "$dir/image" && rm -f "$dir/helper.dmg" && rmdir "$dir"' EXIT
+    pkg="$dir/image/Install Power Protect.pkg"
+    pkgutil --check-signature "$pkg" | grep -F 'Developer ID Installer: William Gustafson (U5SR49N3PT)'
+    spctl --assess --type install "$pkg"
+    open -W "$pkg"
+    helper_installed || {
+      echo "Power Protect installation incomplete. Keep the lid open." >&2
+      exit 1
+    }
+  fi
+fi
+
+open "$app"
+echo "In Amphetamine, enable launch at login and Triggers. Add a connected power adapter trigger only."
+echo "Allow display sleep and the screen saver. Clear 'Allow system to sleep when display is closed' for this trigger."
+echo "With the lid open, check 'mise run awake status' on AC, on battery and again on AC."

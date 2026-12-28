@@ -34,8 +34,8 @@
 
 # Resolve the global config symlink so these tasks also work outside the checkout.
 [tasks.awake]
-description = "Check, start or stop a two-hour idle sleep hold on this Mac"
-usage = 'arg "[action]" default="status" { choices "start" "status" "stop" }'
+description = "Check power, start/stop a two-hour idle hold or set up closed-lid operation"
+usage = 'arg "[action]" default="status" { choices "start" "status" "stop" "setup" }'
 run = '''
 set -eu
 root=$(dirname "$(realpath "$MISE_TASK_FILE")")

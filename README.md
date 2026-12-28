@@ -55,10 +55,9 @@ mise run --skip-tools new-machine:preflight
 mise run --skip-tools new-machine:preflight --json
 ```
 
-On macOS, the temporary setup sleep hold can be inspected with
-`mise run --skip-tools awake status`. The application inventory documents
-optional apps and their native installation paths in
-[`docs/macos-app-inventory.md`](docs/macos-app-inventory.md).
+On a MacBook that stays plugged in, [closed-lid setup](docs/macos-app-inventory.md#closed-lid-operation)
+is opt-in. Run `mise run --skip-tools awake setup` from the desktop and
+check `mise run --skip-tools awake status` before leaving.
 
 ## Update
 

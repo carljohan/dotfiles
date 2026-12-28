@@ -66,8 +66,8 @@ Line Tools, Git and mise. Keep that session connected until the launchd
 hold below is active, then end the foreground command. No installer,
 administrator access or App Store login is needed.
 
-The lean bootstrap starts a two-hour idle sleep hold and also protects
-the bootstrap command for its entire run. To start the timer even before
+The `new-machine:bootstrap` task starts a two-hour idle sleep hold and also
+protects the bootstrap command for its entire run. To start the timer before
 installing mise, run `sh dotfiles/macos/awake start` from the trusted
 checkout. Once mise is available, use these commands on the target.
 
@@ -122,10 +122,11 @@ the Mac does not prove it stayed awake.
 
 ## Install the minimum
 
-Follow the [lean Mac commands](../../README.md#start-a-lean-mac) through
-the provider checks. The dry run uses the same package exclusions as the
-install. A full `mise bootstrap plan` can fetch metadata for optional apps
-even when the user has chosen to skip them.
+Follow the [lean bootstrap](../../README.md#bootstrap-a-machine). For a
+remote Mac, use `~/.local/bin/mise run --skip-tools new-machine:bootstrap`
+for the apply step so the two-hour hold starts. The dry run uses the same
+package exclusions as the install. A full `mise bootstrap plan` can fetch
+metadata for optional apps even when the user has chosen to skip them.
 
 Inspect existing files before resolving a symlink conflict. A GUI installer
 can append PATH lines to a linked file and change the checkout. Check

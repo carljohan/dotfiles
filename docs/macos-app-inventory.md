@@ -43,15 +43,16 @@ Keep this an explicit choice for a stationary Mac.
    display sleep and the screen saver. Clear **Allow system to sleep when
    display is closed** for that trigger. Restart an existing closed-display
    session after installing the helper.
-4. With the lid open, unplug and reconnect power. On battery, the
-   Amphetamine trigger should release and `pmset -g` should stop showing
-   `SleepDisabled 1`. On AC, verify both return. Other apps can still
-   prevent sleep. Check before putting the Mac in a bag.
-5. To lock on lid closure, in Amphetamine → Settings → System Control
+4. To lock on lid closure, in Amphetamine → Settings → System Control
    select **Lock screen immediately after display is closed**. This applies
    to active closed-display sessions. Amphetamine needs Accessibility,
    which grants broader control of the Mac. If approved in System Settings
    → Privacy & Security → Accessibility, return and check the box again.
+5. Start a fresh session after changing the lock setting. An existing
+   session can keep the Mac awake without locking it. With the lid open,
+   unplug for ten seconds and confirm the trigger releases and
+   `SleepDisabled 1` clears. Reconnect, wait five seconds and check that
+   both return. Leave the charger connected for everyday use.
    Verify the lock with the [lid test](plans/2026-12-21-new-macbook-agentic-setup.md#power-during-setup)
    before relying on it. Otherwise lock manually with **Control–Command–Q**.
 6. Test a fresh SSH connection, T3 and Screen Sharing from a second
@@ -67,10 +68,12 @@ Keep this an explicit choice for a stationary Mac.
    both the trigger and `SleepDisabled 1` in `pmset -g` before testing
    lid closure. If protection still fails, leave the lid open on AC.
 
+Other apps can still prevent sleep. Check before putting the Mac in a bag.
+
 To undo, open the lid, disable the AC trigger and end its session.
-Verify system sleep is restored before transport. Disable launch at
-login and revoke Amphetamine's Accessibility access if unused. Follow the
-vendor's removal guide if you also want to remove the helper.
+Disable launch at login and revoke Amphetamine's Accessibility access if
+unused. Follow the vendor's removal guide if you also want to remove the
+helper.
 
 ## Browser extensions
 

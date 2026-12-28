@@ -25,6 +25,8 @@
 "brew-cask:firefox" = "latest"
 "brew-cask:gcloud-cli" = "latest"
 "brew-cask:ghostty" = "latest"
+# Playwright's chrome channel uses the system installation.
+"brew-cask:google-chrome" = "latest"
 
 [dotfiles]
 "~/.config/git/platform" = { source = "dotfiles/macos/git-platform", mode = "symlink" }

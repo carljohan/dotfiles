@@ -29,7 +29,8 @@ The lean profile installs the pinned runtimes, shell and Git configuration,
 and vendor-managed command-line tools. It skips Homebrew, App Store and other
 system packages so those choices can be reviewed separately.
 
-For the complete macOS or Linux inventory, review the package plan first.
+Review the macOS or Linux baseline before installing its packages.
+The macOS baseline includes Google Chrome for browser tests.
 
 ```sh
 mise bootstrap plan
@@ -37,9 +38,8 @@ mise bootstrap --locked
 mise bootstrap status
 ```
 
-On a human macOS workstation, load the optional desktop applications through
-the `human` environment. It adds to the macOS baseline and does not include
-Google Chrome.
+On a human macOS workstation, the `human` environment adds optional desktop
+applications to the macOS baseline.
 
 ```sh
 mise -E human bootstrap --dry-run

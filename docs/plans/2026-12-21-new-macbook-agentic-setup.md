@@ -199,6 +199,15 @@ settings and repeat a private `git ls-remote` from the desktop session.
 
 ## Finish browser setup
 
+The lean bootstrap skips Google Chrome. If it is missing, install it for
+Playwright tests that use the `chrome` channel. Each project manages its
+own Playwright dependency.
+
+```sh
+mise bootstrap packages apply brew-cask:google-chrome
+test -x "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+```
+
 If Ardia is absent, use `mise bootstrap packages apply brew-cask:ardia`.
 The signed app from the same upstream release can also be installed before
 Homebrew. On first launch the agent can skip imports, leave the default

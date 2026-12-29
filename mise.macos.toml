@@ -44,6 +44,15 @@ root=$(dirname "$(realpath "$MISE_TASK_FILE")")
 exec sh "$root/dotfiles/macos/awake" "${usage_action:-status}"
 '''
 
+[tasks.display-sleep]
+description = "Install or remove display-only sleep on AC when the MacBook lid closes"
+usage = 'arg "<action>" { choices "install" "remove" }'
+run = '''
+set -eu
+root=$(dirname "$(realpath "$MISE_TASK_FILE")")
+exec sh "$root/dotfiles/macos/setup-display-sleep" "$usage_action"
+'''
+
 [tasks."new-machine:bootstrap"]
 description = "Keep a new Mac awake for setup and bootstrap without optional packages"
 run = '''

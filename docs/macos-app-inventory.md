@@ -43,8 +43,9 @@ Keep this an explicit choice for a stationary Mac.
    display sleep and the screen saver. Clear **Allow system to sleep when
    display is closed** for that trigger. Restart an existing closed-display
    session after installing the helper.
-4. To lock on lid closure, in Amphetamine → Settings → System Control
-   select **Lock screen immediately after display is closed**. This applies
+4. In Amphetamine → Settings → System Control, enable **Allow display sleep
+   when screen is locked**. For automatic locking also select
+   **Lock screen immediately after display is closed**. This applies
    to active closed-display sessions. Amphetamine needs Accessibility,
    which grants broader control of the Mac. If approved in System Settings
    → Privacy & Security → Accessibility, return and check the box again.
@@ -74,6 +75,35 @@ To undo, open the lid, disable the AC trigger and end its session.
 Disable launch at login and revoke Amphetamine's Accessibility access if
 unused. Follow the vendor's removal guide if you also want to remove the
 helper.
+
+### If the screen stays on
+
+Locking and display sleep are separate. Check `pmset -g assertions` for
+`PreventUserIdleDisplaySleep`. If an app needs to stay running, a MacBook
+with Command Line Tools can opt into a display-only sleep request.
+
+```sh
+mise run --skip-tools display-sleep install
+mise run --skip-tools awake status
+```
+
+The per-user LaunchAgent listens for lid closure. Two seconds later it runs
+`pmset displaysleepnow` once if the Mac is still closed on AC and only the
+built-in display is online and awake. It skips external or virtual monitors
+and leaves system sleep, locking and remote access to their existing owners.
+An app that requests a new screen capture can wake the display again.
+
+Check `mise run --skip-tools awake status` over SSH for
+`Built-in display: asleep`. Check the lock and remote connection separately.
+To test locally, leave the lid closed for at least ten seconds. After
+reopening, check the one-time result in the macOS log.
+
+```sh
+/usr/bin/log show --last 10m --style compact --predicate 'process == "com.carljohan.dotfiles.display-sleep" AND eventMessage CONTAINS "Lid closed"'
+```
+
+Rerun the install command after changes to the helper. Remove it with
+`mise run --skip-tools display-sleep remove`.
 
 ## Browser extensions
 

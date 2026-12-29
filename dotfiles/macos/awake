@@ -56,6 +56,15 @@ if [ "$facts" = 0 ]; then
   if [ "$sleep_disabled" = 1 ]; then
     echo "System sleep disabled. Verify sleep is restored before transport."
   fi
+  display_job=com.carljohan.dotfiles.display-sleep
+  if [ -x "$HOME/.local/libexec/$display_job" ]; then
+    if launchctl print "$domain/$display_job" 2>/dev/null | grep -q 'state = running'; then
+      echo "Display sleep on lid closure: running"
+    else
+      echo "Display sleep on lid closure: installed but not running"
+    fi
+    "$HOME/.local/libexec/$display_job" --status
+  fi
 fi
 
 # launchd returns before caffeinate necessarily acquires its assertion.
